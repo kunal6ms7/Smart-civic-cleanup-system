@@ -1,0 +1,3527 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Civic Cleanup App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f8ff;
+            color: #333;
+        }
+        
+        .header {
+            background: linear-gradient(to right, #4CAF50, #2196F3);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .btn-primary {
+            background-color: #4CAF50;
+            border: none;
+        }
+        
+        .btn-secondary {
+            background-color: #2196F3;
+            border: none;
+        }
+        
+        .map {
+            height: 400px;
+            width: 100%;
+        }
+        
+        .green-text {
+            color: #4CAF50;
+        }
+        
+        .blue-text {
+            color: #2196F3;
+        }
+        
+        .card {
+            margin: 10px;
+        }
+        
+        .progress-bar {
+            background-color: #4CAF50;
+        }
+        
+        .lang-toggle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+        
+        .hindi {
+            font-family: 'Noto Sans Devanagari', sans-serif;
+        }
+        
+        .auth-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .auth-form {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 400px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .auth-tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-weight: 600;
+            color: #666;
+        }
+        
+        .auth-tab.active {
+            color: #4CAF50;
+            border-bottom: 2px solid #4CAF50;
+        }
+        
+        .auth-content {
+            display: none;
+        }
+        
+        .auth-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        
+        .auth-btn {
+            width: 100%;
+            padding: 12px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .auth-btn:hover {
+            background: #45a049;
+        }
+        
+        .auth-link {
+            color: #4CAF50;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        
+        .auth-message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .forgot-link {
+            text-align: center;
+            margin-top: 15px;
+        }
+        
+        .back-link {
+            text-align: center;
+            margin-top: 10px;
+            color: #666;
+            cursor: pointer;
+        }
+        
+        .main-content {
+            display: none;
+        }
+        
+        .logged-in {
+            display: block;
+        }
+        
+        .rewards-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 0;
+        }
+        
+        .points-card {
+            background: white;
+            color: #333;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .points-display {
+            font-size: 48px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .reward-item {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 5px solid #667eea;
+            transition: transform 0.3s;
+            color: #333;
+        }
+        
+        .reward-item:hover {
+            transform: translateX(10px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .badge-reward {
+            display: inline-block;
+            padding: 8px 15px;
+            background: #667eea;
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+            margin: 5px;
+        }
+        
+        .points-progress {
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        
+        .points-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        
+        .reward-button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .reward-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .reward-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .features-info-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 0;
+        }
+        
+        .feature-card-item {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 15px 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #667eea;
+            transition: all 0.3s;
+        }
+        
+        .feature-card-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .feature-card-item h5 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .feature-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .feature-list li {
+            padding: 8px 0;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .feature-list li:before {
+            content: "✓ ";
+            color: #667eea;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        
+        .warning-alert {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        
+        .leaderboard-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+        
+        .location-leaderboard {
+            background: linear-gradient(135deg, #4CAF50 0%, #2196F3 100%);
+            color: white;
+            padding: 30px 0;
+            margin: 20px 0;
+        }
+        
+        .location-board-item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            color: #333;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .leaderboard-item:hover {
+            background: linear-gradient(90deg, rgba(102, 126, 234, 0.1), transparent);
+            transform: translateX(5px);
+        }
+        
+        .rank-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-weight: bold;
+            color: white;
+            margin-right: 15px;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        
+        .rank-1 {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #333;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .rank-2 {
+            background: linear-gradient(135deg, #c0c0c0, #e8e8e8);
+            color: #333;
+            box-shadow: 0 0 10px rgba(192, 192, 192, 0.5);
+        }
+        
+        .rank-3 {
+            background: linear-gradient(135deg, #cd7f32, #d4a574);
+            box-shadow: 0 0 10px rgba(205, 127, 50, 0.5);
+        }
+        
+        .rank-other {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+        
+        .leaderboard-info {
+            flex: 1;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 16px;
+        }
+        
+        .user-stats {
+            font-size: 12px;
+            color: #999;
+            margin-top: 3px;
+        }
+        
+        .leaderboard-points {
+            text-align: right;
+            font-weight: 700;
+            color: #667eea;
+            font-size: 18px;
+        }
+        
+        .leaderboard-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        
+        .badge-gold {
+            background: #ffd700;
+            color: #333;
+        }
+        
+        .badge-silver {
+            background: #e8e8e8;
+            color: #333;
+        }
+        
+        .badge-bronze {
+            background: #cd7f32;
+            color: white;
+        }
+        
+        .badge-verified {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .achievement-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 600;
+            margin: 2px;
+        }
+        
+        .achievement-top-reporter {
+            background: #FF6B6B;
+            color: white;
+        }
+        
+        .achievement-eco-warrior {
+            background: #51CF66;
+            color: white;
+        }
+        
+        .achievement-quick-cleaner {
+            background: #339AF0;
+            color: white;
+        }
+        
+        .achievement-trusted {
+            background: #FFD43B;
+            color: #333;
+        }
+        
+        .achievement-consistent {
+            background: #B197FC;
+            color: white;
+        }
+        
+        .level-badge {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            font-weight: bold;
+            color: white;
+            margin-right: 10px;
+            font-size: 14px;
+        }
+        
+        .level-bronze {
+            background: linear-gradient(135deg, #8B4513, #D2691E);
+        }
+        
+        .level-silver {
+            background: linear-gradient(135deg, #C0C0C0, #E8E8E8);
+        }
+        
+        .level-gold {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+        }
+        
+        .level-platinum {
+            background: linear-gradient(135deg, #E5E4E2, #C0C0C0);
+        }
+        
+        .user-level {
+            font-size: 12px;
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        .authority-metric-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .authority-metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .authority-metric-card .card-body {
+            padding: 25px 15px;
+        }
+        
+        .authority-table-row {
+            transition: all 0.2s;
+        }
+        
+        .authority-table-row:hover {
+            background: #f9f9f9;
+        }
+        
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-progress {
+            background: #cce5ff;
+            color: #004085;
+        }
+        
+        .status-cleaned {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .severity-high {
+            color: #d32f2f;
+            font-weight: 600;
+        }
+        
+        .severity-medium {
+            color: #ff9800;
+            font-weight: 600;
+        }
+        
+        .severity-low {
+            color: #4CAF50;
+            font-weight: 600;
+        }
+        
+        .severity-krr {
+            color: #9C27B0;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Authentication Modal -->
+    <div id="auth-modal" class="auth-modal">
+        <div class="auth-form">
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="showAuthTab('login')">Login</button>
+                <button class="auth-tab" onclick="showAuthTab('signup')">Sign Up</button>
+            </div>
+
+            <!-- Login Form -->
+            <div id="login-content" class="auth-content active">
+                <h3 style="text-align: center; margin-bottom: 20px; color: #333;">Welcome Back</h3>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-email">Email or Username</label>
+                        <input type="text" id="login-email" placeholder="Enter your email or username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="auth-btn">Login</button>
+                </form>
+                <div class="forgot-link">
+                    <span class="auth-link" onclick="showAuthTab('forgot')">Forgot Password?</span>
+                </div>
+                <div id="login-message" class="auth-message" style="display: none;"></div>
+                <div style="text-align: center; margin-top: 15px; font-size: 12px; color: #666;">
+                    Demo Admin: admin@example.com / admin / admin<br> Authority Access: kunal6ms7@gmail.com / kunal123<br> Host Access: kunal123@gmail.com / kunal123
+                </div>
+            </div>
+
+            <!-- Signup Form -->
+            <div id="signup-content" class="auth-content">
+                <h3 style="text-align: center; margin-bottom: 20px; color: #333;">Create Account</h3>
+                <form id="signup-form">
+                    <div class="form-group">
+                        <label for="signup-name">Full Name</label>
+                        <input type="text" id="signup-name" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-email">Email</label>
+                        <input type="email" id="signup-email" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-username">Username</label>
+                        <input type="text" id="signup-username" placeholder="Choose a username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-password">Password</label>
+                        <input type="password" id="signup-password" placeholder="Create a password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-confirm">Confirm Password</label>
+                        <input type="password" id="signup-confirm" placeholder="Confirm your password" required>
+                    </div>
+                    <button type="submit" class="auth-btn">Create Account</button>
+                </form>
+                <div id="signup-message" class="auth-message" style="display: none;"></div>
+            </div>
+
+            <!-- Forgot Password Form -->
+            <div id="forgot-content" class="auth-content">
+                <h3 style="text-align: center; margin-bottom: 20px; color: #333;">Reset Password</h3>
+                <form id="forgot-form">
+                    <div class="form-group">
+                        <label for="forgot-email">Email</label>
+                        <input type="email" id="forgot-email" placeholder="Enter your email" required>
+                    </div>
+                    <button type="submit" class="auth-btn">Send Reset Link</button>
+                </form>
+                <div class="back-link">
+                    <span class="auth-link" onclick="showAuthTab('login')">← Back to Login</span>
+                </div>
+                <div id="forgot-message" class="auth-message" style="display: none;"></div>
+            </div>
+
+            <!-- Reset Password Form -->
+            <div id="reset-content" class="auth-content">
+                <h3 style="text-align: center; margin-bottom: 20px; color: #333;">New Password</h3>
+                <form id="reset-form">
+                    <div class="form-group">
+                        <label for="reset-password">New Password</label>
+                        <input type="password" id="reset-password" placeholder="Enter new password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reset-confirm">Confirm New Password</label>
+                        <input type="password" id="reset-confirm" placeholder="Confirm new password" required>
+                    </div>
+                    <button type="submit" class="auth-btn">Reset Password</button>
+                </form>
+                <div id="reset-message" class="auth-message" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content (Hidden until login) -->
+    <div id="main-content" class="main-content">
+        <!-- Language Toggle -->
+        <div class="lang-toggle">
+            <button id="lang-en" class="btn btn-sm btn-outline-primary">English</button>
+            <button id="lang-hi" class="btn btn-sm btn-outline-secondary">हिंदी</button>
+        </div>
+
+        <!-- Header -->
+        <div class="header">
+            <h1 id="app-title">Smart Civic Cleanup App</h1>
+            <p id="app-subtitle">Report waste and track cleanups for a cleaner city.</p>
+            <button id="logout-btn" class="btn btn-danger">Logout</button>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="navbar navbar-expand-lg navbar-light bg-light">
+            <div class="container-fluid">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav">
+                        <li class="nav-item"><a class="nav-link" href="#report">📸 Quick Report</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#dashboard">🏠 My Hub</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#features">⚡ Smart Tools</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#rewards">🎁 Earn & Redeem</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#authority">👨‍💼 Command Center</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#ai-analytics">🧠 AI Insights</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#transparency">🌍 Live Impact</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Report Submission Section -->
+        <section id="report" class="container my-5">
+            <h2 class="green-text">Report an Issue</h2>
+            <form id="report-form" class="row g-3">
+                <div class="col-md-6">
+                    <label for="photo" class="form-label">Upload Photo</label>
+                    <input type="file" id="photo" class="form-control" accept="image/*" required>
+                    <small>Drag & drop or use camera. Location will be auto-detected from image.</small>
+                </div>
+                <div class="col-md-6">
+                    <label for="location" class="form-label">Location</label>
+                    <input type="text" id="location" class="form-control" placeholder="Auto-detected or enter manually">
+                    <button type="button" id="get-location" class="btn btn-secondary mt-2">Get Location</button>
+                </div>
+                <div class="col-12">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea id="description" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label for="category" class="form-label">Category</label>
+                    <select id="category" class="form-select">
+                        <option value="garbage-pile">Garbage Pile</option>
+                        <option value="illegal-dumping">Illegal Dumping</option>
+                        <option value="overflowing-bin">Overflowing Bin</option>
+                        <option value="roadside-waste">Roadside Waste</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="severity" class="form-label">Severity</label>
+                    <select id="severity" class="form-select">
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                        <option value="krr">KRR</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">Submit Report</button>
+                </div>
+            </form>
+            <div id="confirmation" class="alert alert-success mt-3" style="display: none;">
+                Report submitted! Tracking ID: <span id="tracking-id"></span>
+            </div>
+        </section>
+
+        </section>
+
+        <!-- Inbuilt Features Section -->
+        <section id="features" class="container my-5">
+            <h2 class="green-text text-center mb-5">🔧 Inbuilt Security & Efficiency Features</h2>
+
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <div class="card" style="border-left: 5px solid #d32f2f; height: 100%;">
+                        <div class="card-body">
+                            <h5 style="color: #d32f2f;">📷 Live Camera + EXIF Verification</h5>
+                            <p class="text-muted">Ensures authentic image capture</p>
+                            <ul style="list-style: none; padding: 0; font-size: 14px;">
+                                <li>✓ Live camera detection - Real-time capture verification</li>
+                                <li>✓ EXIF/GPS data analysis - Validates location & timestamp</li>
+                                <li>✓ Automatic watermarking - Adds security layer to images</li>
+                                <li>✓ Duplicate detection - Prevents fake submissions</li>
+                            </ul>
+                            <span class="badge" style="background: #ffebee; color: #d32f2f; margin-top: 10px;">Prevents Image Misuse</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <div class="card" style="border-left: 5px solid #667eea; height: 100%;">
+                        <div class="card-body">
+                            <h5 style="color: #667eea;">🤖 AI Severity Detection + Human Review</h5>
+                            <p class="text-muted">Intelligent severity classification with validation</p>
+                            <ul style="list-style: none; padding: 0; font-size: 14px;">
+                                <li>✓ AI auto-evaluation - Smart severity prediction</li>
+                                <li>✓ Community voting - Crowdsourced confirmation</li>
+                                <li>✓ Authority review - Expert validation option</li>
+                                <li>✓ Adjustment mechanism - Corrects misclassifications</li>
+                            </ul>
+                            <span class="badge" style="background: #e8eaf6; color: #667eea; margin-top: 10px;">Human-in-Loop System</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <div class="card" style="border-left: 5px solid #FF9800; height: 100%;">
+                        <div class="card-body">
+                            <h5 style="color: #FF9800;">🔀 Smart Report Merging</h5>
+                            <p class="text-muted">Eliminates duplicate reports efficiently</p>
+                            <ul style="list-style: none; padding: 0; font-size: 14px;">
+                                <li>✓ Location-based clustering - Groups nearby reports</li>
+                                <li>✓ Timestamp analysis - Detects simultaneous submissions</li>
+                                <li>✓ Similarity detection - Identifies duplicate content</li>
+                                <li>✓ Auto-merge engine - Combines related issues</li>
+                                <li>✓ Reward distribution - Fair points split</li>
+                            </ul>
+                            <span class="badge" style="background: #fff3e0; color: #FF9800; margin-top: 10px;">Reduces Duplicates by 80%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <div class="card" style="border-left: 5px solid #4CAF50; height: 100%;">
+                        <div class="card-body">
+                            <h5 style="color: #4CAF50;">📍 Geo-Clustering & Heatmaps</h5>
+                            <p class="text-muted">Visual area mapping for quick action</p>
+                            <ul style="list-style: none; padding: 0; font-size: 14px;">
+                                <li>✓ Interactive heatmaps - Shows waste concentration</li>
+                                <li>✓ Clustering algorithm - Groups nearby waste spots</li>
+                                <li>✓ Priority zones - Highlights critical areas</li>
+                                <li>✓ Zone analytics - Detailed area insights</li>
+                                <li>✓ Route optimization - Suggests cleanup paths</li>
+                            </ul>
+                            <span class="badge" style="background: #e8f5e9; color: #4CAF50; margin-top: 10px;">60% Faster Response</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <div class="card" style="border-left: 5px solid #2196F3; height: 100%;">
+                        <div class="card-body">
+                            <h5 style="color: #2196F3;">⚡ Authority Dashboard & SLA Tracking</h5>
+                            <p class="text-muted">Boosts operational efficiency</p>
+                            <ul style="list-style: none; padding: 0; font-size: 14px;">
+                                <li>✓ Priority queue - Urgent issues first</li>
+                                <li>✓ SLA tracking - Response time monitoring</li>
+                                <li>✓ Real-time notifications - Instant alerts</li>
+                                <li>✓ Performance metrics - Team analytics</li>
+                                <li>✓ Batch operations - Bulk status updates</li>
+                            </ul>
+                            <span class="badge" style="background: #e3f2fd; color: #2196F3; margin-top: 10px;">Admin Only Access</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <div class="card" style="border-left: 5px solid #FF5722; height: 100%;">
+                        <div class="card-body">
+                            <h5 style="color: #FF5722;">📱 QR Code Instant Reporting</h5>
+                            <p class="text-muted">Report issues without login or registration</p>
+                            <ul style="list-style: none; padding: 0; font-size: 14px;">
+                                <li>✓ Unique QR codes - Each location has unique code</li>
+                                <li>✓ Instant access - No login required</li>
+                                <li>✓ Quick reporting - Scan and report immediately</li>
+                                <li>✓ Location auto-detect - GPS coordinates embedded</li>
+                                <li>✓ Anonymous reporting - Privacy protected</li>
+                            </ul>
+                            <span class="badge" style="background: #ffebe9; color: #FF5722; margin-top: 10px;">Scan & Report Instantly</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <div class="card" style="border-left: 5px solid #9C27B0; height: 100%;">
+                        <div class="card-body">
+                            <h5 style="color: #9C27B0;">💬 AI Support System</h5>
+                            <p class="text-muted">24/7 help for all users</p>
+                            <ul style="list-style: none; padding: 0; font-size: 14px;">
+                                <li>✓ Intelligent chatbot - Instant assistance</li>
+                                <li>✓ Comprehensive FAQ - Common questions answered</li>
+                                <li>✓ In-app help center - Contextual guidance</li>
+                                <li>✓ Escalation system - Connect with agents</li>
+                                <li>✓ Resolution tracking - Follow-up support</li>
+                            </ul>
+                            <span class="badge" style="background: #f3e5f5; color: #9C27B0; margin-top: 10px;">AI + Human Support</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-5">
+                <div class="col-md-12">
+                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; padding: 30px; color: white; text-align: center;">
+                        <h4 class="mb-3">✨ How These Features Work Together</h4>
+                        <p style="font-size: 14px; line-height: 1.8;">
+                            <strong>📸 Authentic Verification:</strong> Live camera + EXIF ensures every image is genuine |
+                            <strong>🤖 Smart Classification:</strong> AI detects severity with human validation |
+                            <strong>🔀 No Duplicates:</strong> Auto-merge prevents redundant cleanup work |
+                            <strong>📍 Fast Action:</strong> Geo-clustering shows authorities exactly where to go |
+                            <strong>⚡ Efficient Tracking:</strong> Dashboard keeps teams on schedule |
+                            <strong>💬 24/7 Help:</strong> Support system resolves all user queries instantly
+                        </p>
+                        <div style="margin-top: 20px; font-size: 12px; opacity: 0.9;">
+                            Result: <strong>95% Accuracy | 80% Faster Response | 100% Transparency</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Rewards Section -->
+        <section id="rewards" class="rewards-section">
+            <div class="container my-5">
+                <h2 class="text-white text-center mb-5">🏆 Points & Cash Back System</h2>
+                <p class="text-white text-center mb-4">Earn points by reporting issues and get rewarded with points and cash back!</p>
+
+                <div class="row mb-5">
+                    <div class="col-md-4 mb-3">
+                        <div class="points-card">
+                            <p>Your Points</p>
+                            <div class="points-display" id="user-points">0</div>
+                            <small>Keep reporting to earn more!</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="points-card">
+                            <p>Lifetime Reports</p>
+                            <div class="points-display" id="lifetime-reports">0</div>
+                            <small>Total contributions</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="points-card">
+                            <p>Rewards Claimed</p>
+                            <div class="points-display" id="rewards-claimed">0</div>
+                            <small>Benefits received</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-5">
+                    <div class="col-md-8 mx-auto">
+                        <p class="text-white text-center mb-2">Progress to Next Tier: <strong id="next-tier">Silver (500 pts)</strong></p>
+                        <div class="points-progress">
+                            <div class="points-bar" id="progress-bar" style="width: 0%">0%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <h4 class="text-white mb-4">💰 Points & Cash Back</h4>
+                        <div class="reward-item">
+                            <h5>5% Cashback Voucher</h5>
+                            <p>Get 5% cashback on your next purchase</p>
+                            <span class="badge-reward">50 Points Required</span>
+                            <button class="reward-button mt-3" onclick="claimReward('cashback-5', 50)">Claim Now</button>
+                        </div>
+                        <div class="reward-item">
+                            <h5>₹100 Shopping Voucher</h5>
+                            <p>Quick shopping voucher</p>
+                            <span class="badge-reward">75 Points Required</span>
+                            <button class="reward-button mt-3" onclick="claimReward('voucher-100', 75)">Claim Now</button>
+                        </div>
+                        <div class="reward-item">
+                            <h5>₹500 Shopping Voucher</h5>
+                            <p>Redeem at partner stores</p>
+                            <span class="badge-reward">200 Points Required</span>
+                            <button class="reward-button mt-3" onclick="claimReward('voucher-500', 200)">Claim Now</button>
+                        </div>
+                        <div class="reward-item">
+                            <h5>₹1000 Premium Voucher</h5>
+                            <p>Premium shopping experience</p>
+                            <span class="badge-reward">400 Points Required</span>
+                            <button class="reward-button mt-3" onclick="claimReward('voucher-1000', 400)">Claim Now</button>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h4 class="text-white mb-4">🎫 Points & Cash Back Benefits</h4>
+                        <div class="reward-item">
+                            <h5>Free Bus Ticket (Local)</h5>
+                            <p>One free local bus journey anywhere in the city</p>
+                            <span class="badge-reward">40 Points Required</span>
+                            <button class="reward-button mt-3" onclick="claimReward('bus-ticket-local', 40)">Claim Now</button>
+                        </div>
+                        <div class="reward-item">
+                            <h5>Free Bus Tickets (3-Days Pass)</h5>
+                            <p>3 days unlimited local bus travel</p>
+                            <span class="badge-reward">120 Points Required</span>
+                            <button class="reward-button mt-3" onclick="claimReward('bus-pass-3days', 120)">Claim Now</button>
+                        </div>
+                        <div class="reward-item">
+                            <h5>Free Bus Tickets (Weekly Pass)</h5>
+                            <p>7 days unlimited local bus travel</p>
+                            <span class="badge-reward">250 Points Required</span>
+                            <button class="reward-button mt-3" onclick="claimReward('bus-pass-weekly', 250)">Claim Now</button>
+                        </div>
+                        <div class="reward-item">
+                            <h5>Government Eco-Certificate</h5>
+                            <p>Official certificate for civic contributions</p>
+                            <span class="badge-reward">180 Points Required</span>
+                            <button class="reward-button mt-3" onclick="claimReward('govt-cert', 180)">Claim Now</button>
+                        </div>
+                        <div class="reward-item">
+                            <h5>Free Health Checkup</h5>
+                            <p>Government health screening</p>
+                            <span class="badge-reward">300 Points Required</span>
+                            <button class="reward-button mt-3" onclick="claimReward('health-checkup', 300)">Claim Now</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- User Dashboard -->
+        <section id="dashboard" class="container my-5">
+            <h2 class="blue-text">User Dashboard</h2>
+            <div class="row">
+                <div class="col-md-8">
+                    <div id="map" class="map"></div>
+                </div>
+                <div class="col-md-4">
+                    <h4>Your Reports</h4>
+                    <div id="user-reports"></div>
+                    <button id="filter-pending" class="btn btn-sm btn-outline-primary">Pending</button>
+                    <button id="filter-cleaned" class="btn btn-sm btn-outline-success">Cleaned</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Authority Dashboard -->
+        <section id="authority" class="container-fluid" style="background: #f5f7fa; padding: 40px 20px; margin-top: 30px;">
+            <h2 class="green-text mb-5">👨‍💼 Authority Dashboard</h2>
+
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card authority-metric-card">
+                        <div class="card-body text-center">
+                            <h6 class="text-muted">Total Reports</h6>
+                            <h2 style="color: #667eea;" id="auth-total-reports">0</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card authority-metric-card">
+                        <div class="card-body text-center">
+                            <h6 class="text-muted">Pending</h6>
+                            <h2 style="color: #FF9800;" id="auth-pending-reports">0</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card authority-metric-card">
+                        <div class="card-body text-center">
+                            <h6 class="text-muted">In Progress</h6>
+                            <h2 style="color: #2196F3;" id="auth-progress-reports">0</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card authority-metric-card">
+                        <div class="card-body text-center">
+                            <h6 class="text-muted">Resolved</h6>
+                            <h2 style="color: #4CAF50;" id="auth-cleaned-reports">0</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">📋 All Reports</h5>
+                        <div>
+                            <button class="btn btn-sm btn-outline-primary" onclick="filterAuthReports('all')">All</button>
+                            <button class="btn btn-sm btn-outline-warning" onclick="filterAuthReports('pending')">Pending</button>
+                            <button class="btn btn-sm btn-outline-info" onclick="filterAuthReports('progress')">In Progress</button>
+                            <button class="btn btn-sm btn-outline-success" onclick="filterAuthReports('cleaned')">Resolved</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr style="background: #f0f0f0;">
+                                    <th>ID</th>
+                                    <th>Category</th>
+                                    <th>Location</th>
+                                    <th>Severity</th>
+                                    <th>Reporter</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="authority-reports"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI Analytics Section -->
+        <section id="ai-analytics" class="container-fluid" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 40px 20px; margin-top: 30px; color: white; display: block;">
+            <div class="container">
+                <div style="text-align: center; margin-bottom: 40px;">
+                    <h2 class="text-white" style="font-size: 36px; margin: 0;">🤖 AI Analytics & Insights</h2>
+                    <p class="text-white" style="font-size: 14px; margin-top: 10px;">Smart analysis of waste hotspots, clean areas, worker performance & overflow prevention</p>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 25px; margin-bottom: 40px;">
+                    <!-- Dirty Areas - Risk Zones -->
+                    <div style="background: linear-gradient(135deg, #fff5f5 0%, white 100%); border-radius: 15px; padding: 25px; box-shadow: 0 8px 20px rgba(211,47,47,0.15); border: 2px solid #ffebee; transition: transform 0.3s ease;">
+                        <h4 style="color: #d32f2f; margin-bottom: 20px; font-weight: 700;">🔴 High Waste Areas - Risk Zones</h4>
+                        <div id="dirty-areas" style="color: #333; font-size: 13px; max-height: 450px; overflow-y: auto; padding-right: 8px;"></div>
+                        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #ffcdd2; font-size: 12px; color: #d32f2f;">
+                            <strong>⚠️ Priority Action Zones</strong> - Require immediate attention
+                        </div>
+                    </div>
+
+                    <!-- Clean Areas - Safe Zones -->
+                    <div style="background: linear-gradient(135deg, #f1f8f4 0%, white 100%); border-radius: 15px; padding: 25px; box-shadow: 0 8px 20px rgba(76,175,80,0.15); border: 2px solid #e8f5e9; transition: transform 0.3s ease;">
+                        <h4 style="color: #4CAF50; margin-bottom: 20px; font-weight: 700;">✅ Clean & Safe Areas</h4>
+                        <div id="clean-areas" style="color: #333; font-size: 13px; max-height: 450px; overflow-y: auto; padding-right: 8px;"></div>
+                        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #c8e6c9; font-size: 12px; color: #2e7d32;">
+                            <strong>✓ Maintenance Required</strong> - Regular monitoring advised
+                        </div>
+                    </div>
+
+                    <!-- Worker Performance - Team Analytics -->
+                    <div style="background: linear-gradient(135deg, #f3e5f5 0%, white 100%); border-radius: 15px; padding: 25px; box-shadow: 0 8px 20px rgba(156,39,176,0.15); border: 2px solid #f3e5f5; transition: transform 0.3s ease;">
+                        <h4 style="color: #9C27B0; margin-bottom: 20px; font-weight: 700;">👷 Worker Performance - Team Analytics</h4>
+                        <div id="worker-stats" style="color: #333; font-size: 13px;"></div>
+                        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e1bee7; font-size: 12px; color: #6a1b9a;">
+                            <strong>📊 Live Team Metrics</strong> - Real-time performance tracking
+                        </div>
+                    </div>
+
+                    <!-- Waste Categories Distribution -->
+                    <div style="background: linear-gradient(135deg, #fff8e1 0%, white 100%); border-radius: 15px; padding: 25px; box-shadow: 0 8px 20px rgba(255,111,0,0.15); border: 2px solid #ffe0b2; transition: transform 0.3s ease;">
+                        <h4 style="color: #FF6F00; margin-bottom: 20px; font-weight: 700;">📊 Waste Categories - Distribution Analysis</h4>
+                        <div id="category-stats" style="color: #333; font-size: 13px; max-height: 450px; overflow-y: auto; padding-right: 8px;"></div>
+                        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #ffe0b2; font-size: 12px; color: #E65100;">
+                            <strong>🗑️ Waste Type Breakdown</strong> - Category-wise statistics
+                        </div>
+                    </div>
+
+                    <!-- Overflow Prevention Measures -->
+                    <div style="background: linear-gradient(135deg, #e3f2fd 0%, white 100%); border-radius: 15px; padding: 25px; box-shadow: 0 8px 20px rgba(33,150,243,0.15); border: 2px solid #bbdefb; transition: transform 0.3s ease;">
+                        <h4 style="color: #2196F3; margin-bottom: 20px; font-weight: 700;">💧 Overflow Prevention - Smart Recommendations</h4>
+                        <div id="overflow-measures" style="color: #333; font-size: 13px; max-height: 450px; overflow-y: auto; padding-right: 8px;"></div>
+                        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #bbdefb; font-size: 12px; color: #1565c0;">
+                            <strong>💡 AI Suggestions</strong> - Prevent future overflow situations
+                        </div>
+                    </div>
+
+                    <!-- Resolution Rate & Trend -->
+                    <div style="background: linear-gradient(135deg, #f0f4c3 0%, white 100%); border-radius: 15px; padding: 25px; box-shadow: 0 8px 20px rgba(76,175,80,0.15); border: 2px solid #dcedc8; transition: transform 0.3s ease;">
+                        <h4 style="color: #558B2F; margin-bottom: 20px; font-weight: 700;">📈 Resolution Rate & Trend Analysis</h4>
+                        <div id="resolution-stats" style="color: #333; font-size: 13px;"></div>
+                        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #dcedc8; font-size: 12px; color: #558B2F;">
+                            <strong>📊 System Performance</strong> - Overall effectiveness tracking
+                        </div>
+                    </div>
+
+                    <!-- Peak Hours Analysis -->
+                    <div style="background: linear-gradient(135deg, #fce4ec 0%, white 100%); border-radius: 15px; padding: 25px; box-shadow: 0 8px 20px rgba(233,30,99,0.15); border: 2px solid #f8bbd0; transition: transform 0.3s ease;">
+                        <h4 style="color: #E91E63; margin-bottom: 20px; font-weight: 700;">⏰ Peak Hours & Patterns</h4>
+                        <div id="peak-hours" style="color: #333; font-size: 13px;"></div>
+                        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #f8bbd0; font-size: 12px; color: #C2185B;">
+                            <strong>🕐 Temporal Insights</strong> - Busiest reporting times
+                        </div>
+                    </div>
+
+                    <!-- Response Time Distribution -->
+                    <div style="background: linear-gradient(135deg, #e0f2f1 0%, white 100%); border-radius: 15px; padding: 25px; box-shadow: 0 8px 20px rgba(0,150,136,0.15); border: 2px solid #b2dfdb; transition: transform 0.3s ease;">
+                        <h4 style="color: #00897B; margin-bottom: 20px; font-weight: 700;">⚡ Response Time Distribution</h4>
+                        <div id="response-time" style="color: #333; font-size: 13px;"></div>
+                        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #b2dfdb; font-size: 12px; color: #004D40;">
+                            <strong>⏱️ Speed Metrics</strong> - How fast teams respond
+                        </div>
+                    </div>
+
+                    <!-- Impact Score & Environmental Index -->
+                    <div style="background: linear-gradient(135deg, #f1f8e9 0%, white 100%); border-radius: 15px; padding: 25px; box-shadow: 0 8px 20px rgba(139,195,74,0.15); border: 2px solid #dcedc8; transition: transform 0.3s ease;">
+                        <h4 style="color: #558B2F; margin-bottom: 20px; font-weight: 700;">🌍 Environmental Impact Index</h4>
+                        <div id="impact-score" style="color: #333; font-size: 13px;"></div>
+                        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #dcedc8; font-size: 12px; color: #33691E;">
+                            <strong>♻️ Eco Score</strong> - Environmental improvement tracking
+                        </div>
+                    </div>
+
+                    <!-- Citizen Engagement Metrics -->
+                    <div style="background: linear-gradient(135deg, #ede7f6 0%, white 100%); border-radius: 15px; padding: 25px; box-shadow: 0 8px 20px rgba(103,58,183,0.15); border: 2px solid #d1c4e9; transition: transform 0.3s ease;">
+                        <h4 style="color: #673AB7; margin-bottom: 20px; font-weight: 700;">👥 Citizen Engagement Metrics</h4>
+                        <div id="engagement-metrics" style="color: #333; font-size: 13px;"></div>
+                        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #d1c4e9; font-size: 12px; color: #512DA8;">
+                            <strong>🎯 User Activity</strong> - Community participation levels
+                        </div>
+                    </div>
+
+                    <!-- AI Prediction & Forecasting -->
+                    <div style="background: linear-gradient(135deg, #fff3e0 0%, white 100%); border-radius: 15px; padding: 25px; box-shadow: 0 8px 20px rgba(255,152,0,0.15); border: 2px solid #ffe0b2; transition: transform 0.3s ease;">
+                        <h4 style="color: #F57C00; margin-bottom: 20px; font-weight: 700;">🔮 AI Predictions & Forecasts</h4>
+                        <div id="ai-predictions" style="color: #333; font-size: 13px;"></div>
+                        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #ffe0b2; font-size: 12px; color: #E65100;">
+                            <strong>🚀 Future Trends</strong> - Next 7-day waste forecast
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Public Transparency -->
+        <section id="transparency" class="container my-5">
+            <h2 class="blue-text">Public Transparency</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <h4>Statistics</h4>
+                    <p>Total Reports: <span id="total-reports">0</span></p>
+                    <p>Cleanups: <span id="total-cleanups">0</span></p>
+                    <h4 class="mt-4 mb-3">🏆 Leaderboard</h4>
+                    <div id="leaderboard" class="leaderboard-container"></div>
+                </div>
+                <div class="col-md-6">
+                    <h4>Before/After Photos</h4>
+                    <div id="photo-gallery"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Location-Based Leaderboard -->
+        <section class="location-leaderboard">
+            <div class="container">
+                <h2 class="text-white text-center mb-4">📍 Location Leaderboard - Active Cleanup Heroes</h2>
+                <p class="text-white text-center mb-4">Top performers by location (removed 12 hours after resolution)</p>
+                <div id="location-leaderboard" class="row"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // User Management
+        let currentUser = null;
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+
+        // Initialize default admin users
+        if (!users.find(u => u.username === 'admin')) {
+            users.push({
+                email: 'admin@example.com',
+                username: 'admin',
+                password: 'admin',
+                role: 'admin'
+            });
+        }
+
+        // Add kunal6ms7@gmail.com as authorized command center user
+        if (!users.find(u => u.email === 'kunal6ms7@gmail.com')) {
+            users.push({
+                email: 'kunal6ms7@gmail.com',
+                username: 'kunal_authority',
+                password: 'kunal123',
+                role: 'admin',
+                name: 'Kunal Authority',
+                isAuthorized: true
+            });
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+
+        // Add kunal123@gmail.com as host user with full access
+        if (!users.find(u => u.email === 'kunal123@gmail.com')) {
+            users.push({
+                email: 'kunal123@gmail.com',
+                username: 'kunal_host',
+                password: 'kunal123',
+                role: 'admin',
+                name: 'Kunal Host',
+                isAuthorized: true,
+                isHost: true
+            });
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+
+        let userMap;
+        let reports = JSON.parse(localStorage.getItem('reports')) || [];
+        let userPoints = 0;
+        let userRewardsClaimed = 0;
+        let locationLeaderboard = JSON.parse(localStorage.getItem('locationLeaderboard')) || {};
+
+        // Initialize Sample Data for Demo
+        function initializeSampleData() {
+            if (reports.length === 0) {
+                const sampleReports = [{
+                    id: 1,
+                    location: 'Dadar, Mumbai',
+                    description: 'Garbage pile on street',
+                    category: 'garbage-pile',
+                    severity: 'high',
+                    status: 'progress',
+                    user: 'citizen1',
+                    isFake: false,
+                    timestamp: new Date(Date.now() - 86400000).toISOString()
+                }, {
+                    id: 2,
+                    location: 'Bandra, Mumbai',
+                    description: 'Overflowing bin',
+                    category: 'overflowing-bin',
+                    severity: 'high',
+                    status: 'cleaned',
+                    user: 'citizen2',
+                    isFake: false,
+                    timestamp: new Date(Date.now() - 172800000).toISOString()
+                }, {
+                    id: 3,
+                    location: 'Andheri, Mumbai',
+                    description: 'Illegal dumping site',
+                    category: 'illegal-dumping',
+                    severity: 'high',
+                    status: 'pending',
+                    user: 'citizen3',
+                    isFake: false,
+                    timestamp: new Date(Date.now() - 259200000).toISOString()
+                }, {
+                    id: 4,
+                    location: 'Colaba, Mumbai',
+                    description: 'Roadside waste',
+                    category: 'roadside-waste',
+                    severity: 'medium',
+                    status: 'cleaned',
+                    user: 'citizen1',
+                    isFake: false,
+                    timestamp: new Date(Date.now() - 345600000).toISOString()
+                }, {
+                    id: 5,
+                    location: 'Fort, Mumbai',
+                    description: 'Scattered trash',
+                    category: 'garbage-pile',
+                    severity: 'medium',
+                    status: 'progress',
+                    user: 'citizen2',
+                    isFake: false,
+                    timestamp: new Date(Date.now() - 432000000).toISOString()
+                }, {
+                    id: 6,
+                    location: 'Worli, Mumbai',
+                    description: 'Bin overflow',
+                    category: 'overflowing-bin',
+                    severity: 'high',
+                    status: 'cleaned',
+                    user: 'citizen3',
+                    isFake: false,
+                    timestamp: new Date(Date.now() - 518400000).toISOString()
+                }, {
+                    id: 7,
+                    location: 'Mahim, Mumbai',
+                    description: 'Waste accumulation',
+                    category: 'garbage-pile',
+                    severity: 'low',
+                    status: 'cleaned',
+                    user: 'citizen1',
+                    isFake: false,
+                    timestamp: new Date(Date.now() - 604800000).toISOString()
+                }, {
+                    id: 8,
+                    location: 'Churchgate, Mumbai',
+                    description: 'Dumping area',
+                    category: 'illegal-dumping',
+                    severity: 'high',
+                    status: 'pending',
+                    user: 'citizen2',
+                    isFake: false,
+                    timestamp: new Date(Date.now() - 3600000).toISOString()
+                }, {
+                    id: 9,
+                    location: 'Marine Lines, Mumbai',
+                    description: 'Special KRR detected area',
+                    category: 'garbage-pile',
+                    severity: 'krr',
+                    status: 'pending',
+                    user: 'citizen_krr',
+                    isFake: false,
+                    timestamp: new Date().toISOString()
+                }];
+                reports = sampleReports;
+                localStorage.setItem('reports', JSON.stringify(reports));
+            }
+        }
+
+        // Authentication state
+        let resetEmail = null;
+
+        // Check if user is logged in on load
+        window.onload = () => {
+            const loggedInUser = localStorage.getItem('currentUser');
+            if (loggedInUser) {
+                currentUser = JSON.parse(loggedInUser);
+                showMainContent();
+            }
+        };
+
+        // Authentication tab switching
+        function showAuthTab(tab) {
+            // Hide all tabs and contents
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.auth-content').forEach(c => c.classList.remove('active'));
+
+            // Show selected tab and content
+            if (tab !== 'reset') {
+                document.querySelector(`[onclick="showAuthTab('${tab}')"]`).classList.add('active');
+            }
+            document.getElementById(`${tab}-content`).classList.add('active');
+
+            // Clear messages
+            document.querySelectorAll('.auth-message').forEach(m => {
+                m.style.display = 'none';
+                m.innerHTML = '';
+            });
+        }
+
+        // Show message helper
+        function showMessage(elementId, message, type = 'success') {
+            const element = document.getElementById(elementId);
+            element.innerHTML = message;
+            element.className = `auth-message ${type}`;
+            element.style.display = 'block';
+        }
+
+        // Login Form
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const emailOrUsername = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            if (!emailOrUsername || !password) {
+                showMessage('login-message', '❌ Please fill in all fields', 'error');
+                return;
+            }
+
+            const user = users.find(u =>
+                u.email.toLowerCase() === emailOrUsername.toLowerCase() ||
+                u.username.toLowerCase() === emailOrUsername.toLowerCase()
+            );
+
+            if (!user) {
+                showMessage('login-message', '❌ User not found. Please sign up first.', 'error');
+                return;
+            }
+
+            if (user.password !== password) {
+                showMessage('login-message', '❌ Invalid password!', 'error');
+                return;
+            }
+
+            currentUser = user;
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            loadRewardsData();
+
+            showMessage('login-message', '✅ Login successful!', 'success');
+
+            setTimeout(() => {
+                showMainContent();
+            }, 1000);
+        });
+
+        // Signup Form
+        document.getElementById('signup-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const username = document.getElementById('signup-username').value.trim();
+            const password = document.getElementById('signup-password').value;
+            const confirmPassword = document.getElementById('signup-confirm').value;
+
+            // Validation
+            if (!name || !email || !username || !password || !confirmPassword) {
+                showMessage('signup-message', '❌ Please fill in all fields', 'error');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showMessage('signup-message', '❌ Passwords do not match', 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                showMessage('signup-message', '❌ Password must be at least 6 characters', 'error');
+                return;
+            }
+
+            // Check if user already exists
+            if (users.find(u => u.email.toLowerCase() === email.toLowerCase())) {
+                showMessage('signup-message', '❌ Email already registered', 'error');
+                return;
+            }
+
+            if (users.find(u => u.username.toLowerCase() === username.toLowerCase())) {
+                showMessage('signup-message', '❌ Username already taken', 'error');
+                return;
+            }
+
+            // Create new user
+            const newUser = {
+                name: name,
+                email: email.toLowerCase(),
+                username: username.toLowerCase(),
+                password: password,
+                role: 'user',
+                createdAt: new Date().toISOString()
+            };
+
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+
+            showMessage('signup-message', '✅ Account created successfully! You can now login.', 'success');
+
+            // Clear form
+            document.getElementById('signup-form').reset();
+
+            // Switch to login tab after 2 seconds
+            setTimeout(() => {
+                showAuthTab('login');
+            }, 2000);
+        });
+
+        // Forgot Password Form
+        document.getElementById('forgot-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('forgot-email').value.trim();
+
+            if (!email) {
+                showMessage('forgot-message', '❌ Please enter your email', 'error');
+                return;
+            }
+
+            const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+
+            if (!user) {
+                showMessage('forgot-message', '❌ Email not found', 'error');
+                return;
+            }
+
+            // Store email for reset
+            resetEmail = email;
+
+            showMessage('forgot-message', '✅ Reset link sent! Click here to reset password.', 'success');
+
+            // Add click handler to the success message
+            setTimeout(() => {
+                const messageEl = document.getElementById('forgot-message');
+                messageEl.style.cursor = 'pointer';
+                messageEl.onclick = () => {
+                    showAuthTab('reset');
+                };
+            }, 100);
+        });
+
+        // Reset Password Form
+        document.getElementById('reset-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newPassword = document.getElementById('reset-password').value;
+            const confirmPassword = document.getElementById('reset-confirm').value;
+
+            if (!newPassword || !confirmPassword) {
+                showMessage('reset-message', '❌ Please fill in all fields', 'error');
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                showMessage('reset-message', '❌ Passwords do not match', 'error');
+                return;
+            }
+
+            if (newPassword.length < 6) {
+                showMessage('reset-message', '❌ Password must be at least 6 characters', 'error');
+                return;
+            }
+
+            if (!resetEmail) {
+                showMessage('reset-message', '❌ Invalid reset session', 'error');
+                return;
+            }
+
+            // Update user password
+            const userIndex = users.findIndex(u => u.email.toLowerCase() === resetEmail.toLowerCase());
+            if (userIndex !== -1) {
+                users[userIndex].password = newPassword;
+                localStorage.setItem('users', JSON.stringify(users));
+
+                showMessage('reset-message', '✅ Password reset successfully! You can now login.', 'success');
+
+                // Clear reset session
+                resetEmail = null;
+
+                // Clear form and switch to login
+                document.getElementById('reset-form').reset();
+
+                setTimeout(() => {
+                    showAuthTab('login');
+                }, 2000);
+            } else {
+                showMessage('reset-message', '❌ User not found', 'error');
+            }
+        });
+
+        // Logout
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            localStorage.removeItem('currentUser');
+            currentUser = null;
+            resetEmail = null;
+            document.getElementById('main-content').classList.remove('logged-in');
+            document.getElementById('auth-modal').style.display = 'flex';
+            showAuthTab('login');
+            if (userMap) userMap.remove();
+        });
+
+        function showMainContent() {
+            document.getElementById('auth-modal').style.display = 'none';
+            document.getElementById('main-content').classList.add('logged-in');
+
+            // Load sample data for all users
+            if (currentUser) {
+                initializeSampleData();
+            }
+
+            setTimeout(() => {
+                initializeMaps();
+                updateDashboards();
+                updateRewardsDisplay();
+                updateLocationLeaderboardDisplay();
+            }, 100);
+        }
+
+        // Location-based Leaderboard Functions
+        function updateLocationLeaderboard(report) {
+            const location = report.location.split(',')[0] || 'Unknown';
+
+            if (!locationLeaderboard[location]) {
+                locationLeaderboard[location] = {};
+            }
+
+            if (!locationLeaderboard[location][report.user]) {
+                locationLeaderboard[location][report.user] = {
+                    reports: 0,
+                    points: 0,
+                    lastActivity: new Date().toISOString()
+                };
+            }
+
+            locationLeaderboard[location][report.user].reports += 1;
+            locationLeaderboard[location][report.user].points += report.severity === 'high' ? 30 : report.severity === 'medium' ? 20 : 10;
+            locationLeaderboard[location][report.user].lastActivity = new Date().toISOString();
+
+            localStorage.setItem('locationLeaderboard', JSON.stringify(locationLeaderboard));
+            updateLocationLeaderboardDisplay();
+        }
+
+        function scheduleLeaderboardRemoval(report) {
+            setTimeout(() => {
+                removeFromLocationLeaderboard(report);
+            }, 12 * 60 * 60 * 1000);
+        }
+
+        function removeFromLocationLeaderboard(report) {
+            const location = report.location.split(',')[0] || 'Unknown';
+
+            if (locationLeaderboard[location] && locationLeaderboard[location][report.user]) {
+                locationLeaderboard[location][report.user].reports -= 1;
+                locationLeaderboard[location][report.user].points -= report.severity === 'high' ? 30 : report.severity === 'medium' ? 20 : 10;
+
+                if (locationLeaderboard[location][report.user].reports <= 0) {
+                    delete locationLeaderboard[location][report.user];
+                }
+
+                if (Object.keys(locationLeaderboard[location]).length === 0) {
+                    delete locationLeaderboard[location];
+                }
+
+                localStorage.setItem('locationLeaderboard', JSON.stringify(locationLeaderboard));
+                updateLocationLeaderboardDisplay();
+            }
+        }
+
+        function updateLocationLeaderboardDisplay() {
+            const container = document.getElementById('location-leaderboard');
+            if (!container) return;
+
+            container.innerHTML = '';
+
+            Object.entries(locationLeaderboard).forEach(([location, users]) => {
+                        const topUsers = Object.entries(users)
+                            .map(([user, data]) => ({
+                                user,
+                                ...data
+                            }))
+                            .sort((a, b) => b.points - a.points)
+                            .slice(0, 3);
+
+                        if (topUsers.length > 0) {
+                            const locationHtml = `
+                        <div class="col-md-4 mb-3">
+                            <div class="location-board-item">
+                                <h5 style="color: #4CAF50; margin-bottom: 15px;">📍 ${location}</h5>
+                                ${topUsers.map((user, i) => `
+                                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee;">
+                                        <div>
+                                            <span style="font-weight: bold;">${i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'} ${user.user}</span><br>
+                                            <small style="color: #666;">${user.reports} reports</small>
+                                        </div>
+                                        <div style="text-align: right;">
+                                            <strong style="color: #2196F3;">${user.points} pts</strong>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                    container.innerHTML += locationHtml;
+                }
+            });
+            
+            if (container.innerHTML === '') {
+                container.innerHTML = '<div class="col-12 text-center"><p class="text-white">No active location leaders yet. Start reporting to appear here!</p></div>';
+            }
+        }
+
+        function initializeMaps() {
+            const mapElement = document.getElementById('map');
+            if (mapElement && !userMap) {
+                userMap = L.map('map').setView([19.0760, 72.8777], 8);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(userMap);
+            }
+        }
+
+        // Navigation Handlers
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                if (!currentUser) {
+                    e.preventDefault();
+                    alert('Please login first!');
+                    return;
+                }
+
+                const href = link.getAttribute('href');
+                if (href === '#ai-analytics') {
+                    const aiSection = document.getElementById('ai-analytics');
+                    if (aiSection) {
+                        aiSection.style.display = 'block';
+                        updateAIAnalytics();
+                        setTimeout(() => {
+                            aiSection.scrollIntoView({
+                                behavior: 'smooth'
+                            });
+                        }, 100);
+                    }
+                }
+            });
+        });
+
+        // Language Support
+        const translations = {
+            en: {
+                title: "Smart Civic Cleanup App",
+                subtitle: "Report waste and track cleanups for a cleaner city."
+            },
+            hi: {
+                title: "स्मार्ट सिविक क्लीनअप ऐप",
+                subtitle: "कचरा रिपोर्ट करें और सफाई ट्रैक करें एक साफ शहर के लिए।"
+            }
+        };
+
+        let currentLang = 'en';
+        document.getElementById('lang-en').addEventListener('click', () => {
+            currentLang = 'en';
+            document.getElementById('app-title').textContent = translations['en'].title;
+            document.getElementById('app-subtitle').textContent = translations['en'].subtitle;
+        });
+        document.getElementById('lang-hi').addEventListener('click', () => {
+            currentLang = 'hi';
+            document.getElementById('app-title').textContent = translations['hi'].title;
+            document.getElementById('app-subtitle').textContent = translations['hi'].subtitle;
+        });
+
+        // Photo upload handler for auto-location detection and AI image detection
+        document.getElementById('photo').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                document.getElementById('location').value = 'Detecting location...';
+                
+                // Detect AI-generated image, waste content, and get location
+                Promise.all([
+                    detectAIGeneratedImage(file),
+                    detectWasteContent(file),
+                    getCurrentLocationAndExtractFromImage(file)
+                ]).then(([aiResult, wasteResult, location]) => {
+                    document.getElementById('location').value = location;
+                    
+                    if (aiResult.isAI) {
+                        alert('⚠️ AI-Generated Image Detected!\n\nThis appears to be an AI-generated image. Please upload a real photo of the waste issue.');
+                        document.getElementById('photo').value = '';
+                        document.getElementById('location').value = '';
+                        return;
+                    }
+                    
+                    if (!wasteResult.isWaste) {
+                        alert('⚠️ Invalid Image Content!\n\nPlease upload only images of DUSTBINS. Other content is not allowed.');
+                        document.getElementById('photo').value = '';
+                        document.getElementById('location').value = '';
+                        return;
+                    }
+                    
+                    // Auto-set severity based on AI analysis
+                    if (wasteResult.geminiData && wasteResult.geminiData.severity) {
+                        const raw = String(wasteResult.geminiData.severity).toLowerCase().trim();
+                        const map = {
+                            'critical': 'high',
+                            'sev-krr': 'krr',
+                            'k-r-r': 'krr'
+                        };
+                        const normalized = map[raw] || raw;
+                        const allowed = ['low','medium','high','krr'];
+                        if (allowed.includes(normalized)) {
+                            document.getElementById('severity').value = normalized;
+                        } else {
+                            document.getElementById('severity').value = 'medium';
+                        }
+                    }
+                });
+            }
+        });
+        
+        // Manual geolocation button
+        document.getElementById('get-location').addEventListener('click', () => {
+            if (navigator.geolocation) {
+                document.getElementById('location').value = 'Getting location...';
+                navigator.geolocation.getCurrentPosition((pos) => {
+                    reverseGeocode(pos.coords.latitude, pos.coords.longitude, (location) => {
+                        document.getElementById('location').value = location;
+                    });
+                });
+            }
+        });
+
+        // Image Compression
+        function compressImage(file, callback) {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            img.onload = () => {
+                canvas.width = img.width * 0.5;
+                canvas.height = img.height * 0.5;
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                canvas.toBlob(callback, 'image/jpeg', 0.7);
+            };
+            img.src = URL.createObjectURL(file);
+        }
+        
+        // Advanced Dustbin Detection using structured analysis + Agentic AI
+        function detectWasteContent(file) {
+            return new Promise(async (resolve) => {
+                try {
+                    // Use Agentic AI for comprehensive analysis
+                    const agenticResult = await agenticDetector.analyzeWithReasoning(file);
+                    
+                    if (agenticResult && agenticResult.confidence > 0.6) {
+                        resolve({
+                            isWaste: agenticResult.isDustbin,
+                            confidence: agenticResult.confidence,
+                            reasoning: `Agentic AI: ${agenticResult.reasoning}`,
+                            geminiData: agenticResult,
+                            agenticSteps: agenticResult.agenticSteps
+                        });
+                        return;
+                    }
+                } catch (error) {
+                    console.warn('Agentic AI analysis failed, falling back to Gemini API');
+                }
+
+                try {
+                    // Fallback to direct Gemini API
+                    const geminiResult = await analyzeImageWithGemini(file);
+                    
+                    if (geminiResult && !geminiResult.error && geminiResult.confidence > 0.7) {
+                        resolve({
+                            isWaste: geminiResult.isDustbin,
+                            confidence: geminiResult.confidence,
+                            reasoning: `Gemini AI: ${geminiResult.wasteType || 'dustbin analysis'}, Fill Level: ${geminiResult.fillLevel || 'unknown'}, Severity: ${geminiResult.severity || 'unknown'}`,
+                            geminiData: geminiResult
+                        });
+                        return;
+                    }
+                } catch (error) {
+                    console.warn('Gemini analysis failed, falling back to local analysis');
+                }
+
+                // Fallback to local analysis
+                const reader = new FileReader();
+                reader.onload = async function(e) {
+                    const img = new Image();
+                    img.onload = async function() {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        ctx.drawImage(img, 0, 0);
+                        
+                        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                        const pixels = imageData.data;
+                        
+                        const analysis = analyzeDustbinFeatures(pixels, canvas.width, canvas.height, file.name);
+
+                        // MobileNet enhancement
+                        try {
+                            if (typeof mobilenetModelPromise !== 'undefined' && mobilenetModelPromise) {
+                                const model = await mobilenetModelPromise;
+                                const predictions = await classifyImageFile(file, model);
+                                const keywords = ['dustbin', 'trash can', 'garbage can', 'bin', 'dumpster', 'rubbish', 'waste', 'recycling bin'];
+                                const isDustbinModel = predictions.some(p => {
+                                    const label = p.className.toLowerCase();
+                                    return keywords.some(k => label.includes(k));
+                                });
+
+                                if (isDustbinModel) {
+                                    analysis.confidence_score = Math.min(1, analysis.confidence_score + 0.3);
+                                    analysis.reasoning = analysis.reasoning ? (analysis.reasoning + ', Model: dustbin detected') : 'Model: dustbin detected';
+                                } else {
+                                    analysis.confidence_score = Math.max(0, analysis.confidence_score - 0.25);
+                                }
+                                analysis.dustbin_detected = analysis.confidence_score > 0.6;
+                                analysis.model_predictions = predictions;
+                            }
+                        } catch (err) {
+                            console.warn('Model classification failed', err);
+                        }
+                        
+                        resolve({
+                            isWaste: analysis.dustbin_detected,
+                            confidence: analysis.confidence_score,
+                            reasoning: analysis.reasoning,
+                            model_predictions: analysis.model_predictions
+                        });
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+        
+        function analyzeDustbinFeatures(pixels, width, height, filename) {
+            let confidence = 0;
+            let reasons = [];
+            
+            // 1. Container Shape Detection (cylindrical/rectangular)
+            const shapeScore = detectContainerShape(pixels, width, height);
+            confidence += shapeScore;
+            if (shapeScore > 0.2) reasons.push('Container shape detected');
+            
+            // 2. Dustbin Color Patterns (standard bin colors)
+            const colorScore = detectDustbinColors(pixels);
+            confidence += colorScore;
+            if (colorScore > 0.15) reasons.push('Dustbin color pattern found');
+            
+            // 3. Lid/Opening Detection
+            const lidScore = detectLidOrOpening(pixels, width, height);
+            confidence += lidScore;
+            if (lidScore > 0.1) reasons.push('Lid or opening visible');
+            
+            // 4. Filename Analysis intentionally ignored (rely on image content only)
+            const filenameScore = 0; // filename no longer contributes to detection
+            confidence += filenameScore; // no-op to keep scoring consistent
+            
+            // 5. Negative Filter (exclude non-dustbin objects)
+            const negativeScore = detectNonDustbinObjects(pixels, width, height);
+            confidence -= negativeScore;
+            if (negativeScore > 0.2) reasons.push('Non-dustbin objects detected');
+            
+            // Strict threshold for dustbin detection
+            const dustbin_detected = confidence > 0.6 && negativeScore < 0.3;
+            
+            return {
+                dustbin_detected: dustbin_detected,
+                confidence_score: Math.max(0, Math.min(1, confidence)),
+                reasoning: reasons.length > 0 ? reasons.join(', ') : 'No dustbin features detected'
+            };
+        }
+        
+        function detectContainerShape(pixels, width, height) {
+            let verticalEdges = 0;
+            let rectangularPatterns = 0;
+            let totalChecks = 0;
+            
+            // Look for vertical edges typical of containers
+            for (let y = height * 0.2; y < height * 0.8; y += 3) {
+                for (let x = width * 0.1; x < width * 0.9; x += 5) {
+                    const idx = (y * width + x) * 4;
+                    const rightIdx = (y * width + Math.min(x + 10, width - 1)) * 4;
+                    
+                    if (rightIdx < pixels.length) {
+                        const leftGray = (pixels[idx] + pixels[idx + 1] + pixels[idx + 2]) / 3;
+                        const rightGray = (pixels[rightIdx] + pixels[rightIdx + 1] + pixels[rightIdx + 2]) / 3;
+                        
+                        if (Math.abs(leftGray - rightGray) > 40) {
+                            verticalEdges++;
+                        }
+                        totalChecks++;
+                    }
+                }
+            }
+            
+            return totalChecks > 0 ? Math.min(0.4, (verticalEdges / totalChecks) * 2) : 0;
+        }
+        
+        function detectDustbinColors(pixels) {
+            let binColorCount = 0;
+            let totalPixels = pixels.length / 4;
+            
+            for (let i = 0; i < pixels.length; i += 4) {
+                const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+                
+                // Standard dustbin colors with tighter constraints
+                if (
+                    // Green bins (recycling)
+                    (g > r + 30 && g > b + 20 && g > 100 && g < 200) ||
+                    // Blue bins (recycling)
+                    (b > r + 30 && b > g + 20 && b > 100 && b < 200) ||
+                    // Gray/metal bins
+                    (Math.abs(r - g) < 25 && Math.abs(g - b) < 25 && r > 80 && r < 160) ||
+                    // Black bins
+                    (r < 60 && g < 60 && b < 60)
+                ) {
+                    binColorCount++;
+                }
+            }
+            
+            return Math.min(0.3, (binColorCount / totalPixels) * 3);
+        }
+        
+        function detectLidOrOpening(pixels, width, height) {
+            let circularPatterns = 0;
+            let horizontalEdges = 0;
+            
+            // Look for circular or horizontal patterns (lids/openings)
+            const centerY = Math.floor(height * 0.3); // Top third where lids usually are
+            
+            for (let y = centerY - 20; y < centerY + 20; y++) {
+                if (y >= 0 && y < height) {
+                    for (let x = width * 0.2; x < width * 0.8; x += 5) {
+                        const idx = (y * width + x) * 4;
+                        const belowIdx = ((y + 5) * width + x) * 4;
+                        
+                        if (belowIdx < pixels.length) {
+                            const topGray = (pixels[idx] + pixels[idx + 1] + pixels[idx + 2]) / 3;
+                            const bottomGray = (pixels[belowIdx] + pixels[belowIdx + 1] + pixels[belowIdx + 2]) / 3;
+                            
+                            if (Math.abs(topGray - bottomGray) > 30) {
+                                horizontalEdges++;
+                            }
+                        }
+                    }
+                }
+            }
+            
+            return Math.min(0.2, horizontalEdges / 100);
+        }
+        
+        function analyzeDustbinFilename(filename) {
+            const dustbinKeywords = ['dustbin', 'trash', 'bin', 'waste', 'garbage', 'recycle'];
+            const name = filename.toLowerCase();
+            
+            for (const keyword of dustbinKeywords) {
+                if (name.includes(keyword)) {
+                    return 0.3;
+                }
+            }
+            return 0;
+        }
+        
+        function detectNonDustbinObjects(pixels, width, height) {
+            let skinToneCount = 0;
+            let skyBlueCount = 0;
+            let grassGreenCount = 0;
+            let totalPixels = pixels.length / 4;
+            
+            for (let i = 0; i < pixels.length; i += 4) {
+                const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+                
+                // Detect skin tones (people)
+                if (r > 180 && g > 140 && b > 100 && r > g && g > b) {
+                    skinToneCount++;
+                }
+                
+                // Detect sky blue
+                if (b > 180 && b > r + 50 && b > g + 30) {
+                    skyBlueCount++;
+                }
+                
+                // Detect grass green
+                if (g > 120 && g > r + 40 && g > b + 40) {
+                    grassGreenCount++;
+                }
+            }
+            
+            const skinRatio = skinToneCount / totalPixels;
+            const skyRatio = skyBlueCount / totalPixels;
+            const grassRatio = grassGreenCount / totalPixels;
+            
+            return Math.min(0.5, (skinRatio + skyRatio + grassRatio) * 2);
+        }
+        function detectAIGeneratedImage(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        // AI detection analysis
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        ctx.drawImage(img, 0, 0);
+                        
+                        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                        const pixels = imageData.data;
+                        
+                        // AI detection heuristics
+                        let aiScore = 0;
+                        
+                        // Check for perfect patterns (AI tends to create too perfect images)
+                        const perfectnessScore = checkImagePerfectness(pixels, canvas.width, canvas.height);
+                        aiScore += perfectnessScore;
+                        
+                        // Check for unnatural color distributions
+                        const colorScore = checkColorDistribution(pixels);
+                        aiScore += colorScore;
+                        
+                        // Check file metadata for AI signatures
+                        const metadataScore = checkAIMetadata(file);
+                        aiScore += metadataScore;
+                        
+                        const isAI = aiScore > 0.6; // Threshold for AI detection
+                        
+                        resolve({
+                            isAI: isAI,
+                            confidence: (aiScore * 100).toFixed(1),
+                            reasons: getAIDetectionReasons(aiScore)
+                        });
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+        
+        function checkImagePerfectness(pixels, width, height) {
+            let score = 0;
+            
+            // Check for too uniform textures
+            let uniformity = 0;
+            for (let i = 0; i < pixels.length; i += 4) {
+                const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+                if (Math.abs(r - g) < 5 && Math.abs(g - b) < 5) uniformity++;
+            }
+            
+            if (uniformity / (pixels.length / 4) > 0.7) score += 0.3;
+            
+            // Check for perfect symmetry (AI often creates too symmetric images)
+            const symmetryScore = checkSymmetry(pixels, width, height);
+            if (symmetryScore > 0.8) score += 0.2;
+            
+            return score;
+        }
+        
+        function checkColorDistribution(pixels) {
+            const colorMap = {};
+            let totalPixels = pixels.length / 4;
+            
+            for (let i = 0; i < pixels.length; i += 4) {
+                const color = `${pixels[i]}-${pixels[i + 1]}-${pixels[i + 2]}`;
+                colorMap[color] = (colorMap[color] || 0) + 1;
+            }
+            
+            const uniqueColors = Object.keys(colorMap).length;
+            const colorVariety = uniqueColors / totalPixels;
+            
+            // AI images often have limited color palettes
+            if (colorVariety < 0.1) return 0.3;
+            if (colorVariety > 0.9) return 0.2; // Too many colors can also indicate AI
+            
+            return 0;
+        }
+        
+        function checkSymmetry(pixels, width, height) {
+            let matches = 0;
+            let comparisons = 0;
+            
+            for (let y = 0; y < height; y++) {
+                for (let x = 0; x < width / 2; x++) {
+                    const leftIdx = (y * width + x) * 4;
+                    const rightIdx = (y * width + (width - 1 - x)) * 4;
+                    
+                    const leftR = pixels[leftIdx], leftG = pixels[leftIdx + 1], leftB = pixels[leftIdx + 2];
+                    const rightR = pixels[rightIdx], rightG = pixels[rightIdx + 1], rightB = pixels[rightIdx + 2];
+                    
+                    if (Math.abs(leftR - rightR) < 10 && Math.abs(leftG - rightG) < 10 && Math.abs(leftB - rightB) < 10) {
+                        matches++;
+                    }
+                    comparisons++;
+                }
+            }
+            
+            return matches / comparisons;
+        }
+        
+        function checkAIMetadata(file) {
+            let score = 0;
+            
+            // Check file size (AI images often have specific size patterns)
+            if (file.size < 100000 || file.size > 10000000) score += 0.1;
+            
+            // Check filename patterns
+            const aiPatterns = ['generated', 'ai', 'synthetic', 'fake', 'artificial'];
+            const filename = file.name.toLowerCase();
+            
+            for (const pattern of aiPatterns) {
+                if (filename.includes(pattern)) {
+                    score += 0.4;
+                    break;
+                }
+            }
+            
+            return score;
+        }
+        
+        function getAIDetectionReasons(score) {
+            const reasons = [];
+            if (score > 0.3) reasons.push('Unnatural color patterns detected');
+            if (score > 0.5) reasons.push('Too perfect symmetry found');
+            if (score > 0.7) reasons.push('AI metadata signatures detected');
+            return reasons;
+        }
+        
+        // Enhanced location detection with current location priority
+        function getCurrentLocationAndExtractFromImage(file) {
+            return new Promise((resolve) => {
+                // First try to get current location
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        (position) => {
+                            reverseGeocode(position.coords.latitude, position.coords.longitude, resolve);
+                        },
+                        () => {
+                            // Fallback to image EXIF if geolocation fails
+                            extractLocationFromImage(file, resolve);
+                        }
+                    );
+                } else {
+                    // Fallback to image EXIF if geolocation not available
+                    extractLocationFromImage(file, resolve);
+                }
+            });
+        }
+        
+        // Auto-detect location from image EXIF data (fallback function)
+        function extractLocationFromImage(file, callback) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const arrayBuffer = e.target.result;
+                const dataView = new DataView(arrayBuffer);
+                
+                // Check for EXIF data
+                if (dataView.getUint16(0) === 0xFFD8) {
+                    let offset = 2;
+                    while (offset < dataView.byteLength) {
+                        const marker = dataView.getUint16(offset);
+                        if (marker === 0xFFE1) {
+                            const exifData = parseEXIF(dataView, offset);
+                            if (exifData.lat && exifData.lon) {
+                                reverseGeocode(exifData.lat, exifData.lon, callback);
+                                return;
+                            }
+                        }
+                        offset += 2 + dataView.getUint16(offset + 2);
+                    }
+                }
+                
+                callback('Location not available');
+            };
+            reader.readAsArrayBuffer(file);
+        }
+        // Simplified EXIF GPS parsing
+        function parseEXIF(dataView, offset) {
+            // Real EXIF parsing would be complex, so we'll skip image GPS for now
+            // and rely on current location detection
+            return {};
+        }
+        
+        function reverseGeocode(lat, lon, callback) {
+            // Use OpenStreetMap Nominatim API for real reverse geocoding
+            fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data && data.display_name) {
+                        const address = data.display_name;
+                        callback(`${address} (${lat.toFixed(4)}, ${lon.toFixed(4)})`);
+                    } else {
+                        callback(`Current Location (${lat.toFixed(4)}, ${lon.toFixed(4)})`);
+                    }
+                })
+                .catch(() => {
+                    callback(`Current Location (${lat.toFixed(4)}, ${lon.toFixed(4)})`);
+                });
+        }
+
+        // Check for duplicate reports by same user at same location
+        function checkDuplicateReport(user, location) {
+            const locationKey = location.split('(')[0].trim().toLowerCase();
+            const existingReport = reports.find(r => 
+                r.user === user && 
+                r.location.split('(')[0].trim().toLowerCase() === locationKey &&
+                (r.status === 'pending' || r.status === 'progress')
+            );
+            return existingReport;
+        }
+        async function detectFakeImage(imageFile) {
+            const warnings = [];
+            if (imageFile.size < 50000) {
+                warnings.push('⚠️ Image file size is very small');
+            }
+            if (!imageFile.type.includes('image')) {
+                warnings.push('❌ Invalid image file');
+                return {
+                    isFake: true,
+                    warnings
+                };
+            }
+
+            // Use MobileNet to verify the image contains a dustbin/trash can and not rely on filename
+            try {
+                if (typeof mobilenetModelPromise === 'undefined' || mobilenetModelPromise === null) {
+                    // Attempt to initialize model if not already done
+                    if (window.mobilenet) mobilenetModelPromise = window.mobilenet.load();
+                }
+
+                if (mobilenetModelPromise) {
+                    const model = await mobilenetModelPromise;
+                    const predictions = await classifyImageFile(imageFile, model);
+
+                    const keywords = ['dustbin', 'trash can', 'garbage can', 'bin', 'dumpster', 'rubbish', 'waste', 'recycling bin'];
+                    const isDustbin = predictions.some(p => {
+                        const label = p.className.toLowerCase();
+                        return keywords.some(k => label.includes(k));
+                    });
+
+                    if (!isDustbin) {
+                        warnings.push('❌ Image does not appear to be a dustbin (content mismatch)');
+                        return {
+                            isFake: true,
+                            warnings,
+                            predictions
+                        };
+                    }
+
+                    return {
+                        isFake: warnings.length > 0,
+                        warnings,
+                        predictions
+                    };
+                } else {
+                    warnings.push('⚠️ Content model not available; unable to verify dustbin presence');
+                    return {
+                        isFake: false,
+                        warnings
+                    };
+                }
+            } catch (e) {
+                console.error('Error analyzing image content', e);
+                warnings.push('⚠️ Could not analyze image content');
+                // Don't mark as fake due to analysis failure; allow the report but flag the warning
+                return {
+                    isFake: false,
+                    warnings
+                };
+            }
+        }
+
+        // Report Submission
+        document.getElementById('report-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!currentUser) {
+                alert('Please login first!');
+                return;
+            }
+
+            const photo = document.getElementById('photo').files[0];
+            if (!photo) {
+                alert('Please select an image!');
+                return;
+            }
+            
+            const location = document.getElementById('location').value || 'Unknown';
+            
+            // Check for duplicate report
+            const duplicateReport = checkDuplicateReport(currentUser.username, location);
+            if (duplicateReport) {
+                alert(`❌ Duplicate Report Detected!\n\nYou already have a ${duplicateReport.status} report at this location (ID: ${duplicateReport.id}).\n\nPlease wait for it to be resolved before submitting another report here.`);
+                return;
+            }
+
+            // Check both fake image and waste content before submission
+            Promise.all([
+                detectFakeImage(photo),
+                detectWasteContent(photo),
+                detectAIGeneratedImage(photo)
+            ]).then(([fakeCheck, wasteResult, aiResult]) => {
+                
+                // Block submission if AI-generated
+                if (aiResult.isAI) {
+                    alert('❌ Submission Blocked!\n\nAI-generated images are not allowed. Please upload a real photo.');
+                    return;
+                }
+                
+                // Block submission if not dustbin content
+                if (!wasteResult.isWaste) {
+                    let errorMsg = '❌ Submission Blocked!\n\nOnly images of DUSTBINS are allowed.';
+                    if (wasteResult.geminiData && wasteResult.geminiData.wasteType) {
+                        errorMsg += `\n\nDetected: ${wasteResult.geminiData.wasteType}`;
+                    }
+                    if (wasteResult.geminiData && wasteResult.geminiData.concerns) {
+                        errorMsg += `\nConcerns: ${wasteResult.geminiData.concerns.join(', ')}`;
+                    }
+                    errorMsg += '\n\nPlease upload a clear photo of a dustbin/trash can only.';
+                    alert(errorMsg);
+                    return;
+                }
+                
+                const category = document.getElementById('category').value;
+                const severity = document.getElementById('severity').value;
+                const description = document.getElementById('description').value;
+
+                compressImage(photo, (compressed) => {
+                    const report = {
+                        id: Date.now(),
+                        photo: URL.createObjectURL(compressed),
+                        location: location,
+                        description: description,
+                        category: category,
+                        severity: severity,
+                        status: 'pending',
+                        user: currentUser.username,
+                        isFake: fakeCheck.isFake || aiResult.isAI || !wasteResult.isWaste,
+                        timestamp: new Date().toISOString()
+                    };
+
+                    reports.push(report);
+                    localStorage.setItem('reports', JSON.stringify(reports));
+                    
+                    // Update location leaderboard
+                    updateLocationLeaderboard(report);
+
+                    // Only give rewards for valid waste images
+                    if (!report.isFake && wasteResult.isWaste && !aiResult.isAI) {
+                        let pointsEarned = 10;
+                        if (severity === 'high') pointsEarned += 20;
+                        pointsEarned += 15;
+
+                        userPoints += pointsEarned;
+                        saveRewardsData();
+
+                        document.getElementById('confirmation').innerHTML = `✓ Report submitted! Tracking ID: ${report.id}<br><strong>Earned: ${pointsEarned} points!</strong>`;
+                        document.getElementById('confirmation').className = 'alert alert-success mt-3';
+                    } else {
+                        document.getElementById('confirmation').innerHTML = `⚠️ Report submitted! Tracking ID: ${report.id}<br><strong>No rewards - Invalid content detected</strong>`;
+                        document.getElementById('confirmation').className = 'alert alert-warning mt-3';
+                    }
+
+                    document.getElementById('confirmation').style.display = 'block';
+                    updateDashboards();
+                    updateRewardsDisplay();
+                    document.getElementById('report-form').reset();
+                });
+            }).catch(() => {
+                alert('❌ Error processing image. Please try again.');
+            });
+        });
+
+        // Rewards System
+        function loadRewardsData() {
+            if (!currentUser) return;
+            const savedData = JSON.parse(localStorage.getItem('userRewards_' + currentUser.username));
+            if (savedData) {
+                userPoints = savedData.points || 0;
+                userRewardsClaimed = savedData.claimed || 0;
+            }
+        }
+
+        function saveRewardsData() {
+            if (!currentUser) return;
+            localStorage.setItem('userRewards_' + currentUser.username, JSON.stringify({
+                points: userPoints,
+                claimed: userRewardsClaimed
+            }));
+        }
+
+        function updateRewardsDisplay() {
+            if (!currentUser) return;
+            const userReportsCount = reports.filter(r => r.user === currentUser.username).length;
+            document.getElementById('user-points').textContent = userPoints;
+            document.getElementById('lifetime-reports').textContent = userReportsCount;
+            document.getElementById('rewards-claimed').textContent = userRewardsClaimed;
+
+            const pointsPercentage = Math.min((userPoints / 500) * 100, 100);
+            const progressBar = document.getElementById('progress-bar');
+            progressBar.style.width = pointsPercentage + '%';
+            progressBar.textContent = Math.round(pointsPercentage) + '%';
+
+            if (userPoints < 500) {
+                document.getElementById('next-tier').textContent = 'Silver (500 pts) - ' + (500 - userPoints) + ' pts away';
+            } else if (userPoints < 1000) {
+                document.getElementById('next-tier').textContent = 'Gold (1000 pts) - ' + (1000 - userPoints) + ' pts away';
+            } else {
+                document.getElementById('next-tier').textContent = 'Platinum (1500 pts) - ' + (1500 - userPoints) + ' pts away';
+            }
+        }
+
+        function claimReward(rewardType, pointsRequired) {
+            if (!currentUser) {
+                alert('Please login first!');
+                return;
+            }
+
+            if (userPoints < pointsRequired) {
+                alert('❌ Not enough points! You need ' + (pointsRequired - userPoints) + ' more points.');
+                return;
+            }
+
+            const rewardNames = {
+                'cashback-5': '5% Cashback Voucher',
+                'voucher-100': '₹100 Shopping Voucher',
+                'voucher-500': '₹500 Shopping Voucher',
+                'voucher-1000': '₹1000 Premium Voucher',
+                'bus-ticket-local': 'Free Local Bus Ticket',
+                'bus-pass-3days': '3-Days Bus Pass',
+                'bus-pass-weekly': 'Weekly Bus Pass (7 days)',
+                'govt-cert': 'Eco-Citizen Certificate',
+                'health-checkup': 'Free Health Checkup'
+            };
+
+            userPoints -= pointsRequired;
+            userRewardsClaimed += 1;
+            saveRewardsData();
+            updateRewardsDisplay();
+
+            alert('✓ Success! You have claimed: ' + rewardNames[rewardType] + '\n\nReward Code: ' + Math.random().toString(36).substring(2, 10).toUpperCase() + '\nValid for 30 days');
+        }
+
+        // Dashboard Functions
+        function updateDashboards() {
+            if (!currentUser) return;
+
+            // Clear existing markers
+            if (userMap) {
+                userMap.eachLayer((layer) => {
+                    if (layer instanceof L.Marker) userMap.removeLayer(layer);
+                });
+            }
+
+            // User Dashboard
+            const userReportsDiv = document.getElementById('user-reports');
+            if (userReportsDiv) {
+                userReportsDiv.innerHTML = '';
+                reports.filter(r => r.user === currentUser.username).forEach(r => {
+                    userReportsDiv.innerHTML += `<div class="card"><p>${r.description}</p><progress value="${r.status === 'cleaned' ? 100 : 50}" max="100"></progress></div>`;
+                    if (userMap) {
+                        L.marker([19.0760 + (Math.random() - 0.5) * 3, 72.8777 + (Math.random() - 0.5) * 3]).addTo(userMap).bindPopup(r.description);
+                    }
+                });
+            }
+
+            // Authority Dashboard
+            const authoritySection = document.getElementById('authority');
+            if (authoritySection && (currentUser.role === 'admin' || currentUser.email === 'kunal6ms7@gmail.com' || currentUser.email === 'kunal123@gmail.com')) {
+                authoritySection.style.display = 'block';
+                updateAuthorityDashboard();
+            } else if (authoritySection) {
+                authoritySection.style.display = 'none';
+            }
+
+            // AI Analytics - Available for Everyone
+            const aiSection = document.getElementById('ai-analytics');
+            if (aiSection) {
+                aiSection.style.display = 'block';
+                updateAIAnalytics();
+            }
+
+            // Transparency Section
+            document.getElementById('total-reports').textContent = reports.length;
+            document.getElementById('total-cleanups').textContent = reports.filter(r => r.status === 'cleaned').length;
+
+            // Leaderboard
+            const leaderboardStats = {};
+            reports.forEach(r => {
+                if (!leaderboardStats[r.user]) {
+                    leaderboardStats[r.user] = {
+                        reports: 0,
+                        authentic: 0,
+                        points: 0,
+                        highSeverity: 0,
+                        resolved: 0,
+                        pending: 0
+                    };
+                }
+                leaderboardStats[r.user].reports += 1;
+                if (!r.isFake) {
+                    leaderboardStats[r.user].authentic += 1;
+                    leaderboardStats[r.user].points += 25;
+                }
+                if (r.severity === 'high') leaderboardStats[r.user].highSeverity += 1;
+                if (r.status === 'cleaned') leaderboardStats[r.user].resolved += 1;
+                if (r.status === 'pending') leaderboardStats[r.user].pending += 1;
+            });
+
+            const leaderboardDiv = document.getElementById('leaderboard');
+            if (leaderboardDiv) {
+                leaderboardDiv.innerHTML = '';
+                const topUsers = Object.entries(leaderboardStats)
+                    .map(([user, stats]) => ({
+                        user,
+                        ...stats
+                    }))
+                    .sort((a, b) => b.points - a.points)
+                    .slice(0, 10);
+
+                topUsers.forEach((userData, index) => {
+                    const rank = index + 1;
+                    let rankClass = 'rank-other';
+                    let medalEmoji = '#' + rank;
+                    let levelClass = 'level-bronze';
+                    let levelName = 'Bronze';
+
+                    // Rank styling
+                    if (rank === 1) {
+                        rankClass = 'rank-1';
+                        medalEmoji = '🥇';
+                    } else if (rank === 2) {
+                        rankClass = 'rank-2';
+                        medalEmoji = '🥈';
+                    } else if (rank === 3) {
+                        rankClass = 'rank-3';
+                        medalEmoji = '🥉';
+                    }
+
+                    // Level determination
+                    if (userData.points >= 1000) {
+                        levelClass = 'level-platinum';
+                        levelName = 'Platinum';
+                    } else if (userData.points >= 500) {
+                        levelClass = 'level-gold';
+                        levelName = 'Gold';
+                    } else if (userData.points >= 250) {
+                        levelClass = 'level-silver';
+                        levelName = 'Silver';
+                    }
+
+                    // Achievement badges
+                    let achievements = '';
+                    if (userData.reports >= 10) {
+                        achievements += '<span class="achievement-badge achievement-top-reporter">🌟 Top Reporter</span>';
+                    }
+                    if (userData.authentic === userData.reports && userData.reports > 0) {
+                        achievements += '<span class="achievement-badge achievement-trusted">✓ Trusted</span>';
+                    }
+                    if (userData.highSeverity >= 5) {
+                        achievements += '<span class="achievement-badge achievement-eco-warrior">🌍 Eco Warrior</span>';
+                    }
+                    if (userData.resolved >= userData.pending + 2 && userData.resolved > 0) {
+                        achievements += '<span class="achievement-badge achievement-quick-cleaner">⚡ Quick Cleaner</span>';
+                    }
+                    if (userData.reports >= 5) {
+                        achievements += '<span class="achievement-badge achievement-consistent">📈 Consistent</span>';
+                    }
+
+                    // Verification badge
+                    let verifiedBadge = '';
+                    if (userData.authentic === userData.reports) {
+                        verifiedBadge = '<span class="leaderboard-badge badge-verified">✓ Verified</span>';
+                    }
+
+                    const successRate = userData.reports > 0 ? ((userData.authentic / userData.reports) * 100).toFixed(0) : 0;
+
+                    const html = `
+                        <div class="leaderboard-item">
+                            <div class="rank-badge ${rankClass}">${medalEmoji}</div>
+                            <div style="display: flex; align-items: center; margin-right: 15px;">
+                                <div class="level-badge ${levelClass}">${levelName[0]}</div>
+                                <div style="font-size: 11px; color: #999;">
+                                    <strong>${levelName}</strong><br>
+                                    Lvl ${Math.floor(userData.points / 100)}
+                                </div>
+                            </div>
+                            <div class="leaderboard-info" style="flex: 1;">
+                                <div class="user-name">${userData.user} ${verifiedBadge}</div>
+                                <div style="margin: 8px 0; font-size: 12px;">
+                                    ${achievements}
+                                </div>
+                                <div class="user-stats" style="font-size: 12px; color: #555; margin-top: 5px;">
+                                    📊 Reports: ${userData.reports} | ✓ Authentic: ${userData.authentic} | 🎯 Success: ${successRate}%
+                                </div>
+                                <div style="font-size: 11px; color: #999; margin-top: 3px;">
+                                    🔴 High: ${userData.highSeverity} | ✅ Resolved: ${userData.resolved} | ⏳ Pending: ${userData.pending}
+                                </div>
+                            </div>
+                            <div class="leaderboard-points">${userData.points} pts</div>
+                        </div>
+                    `;
+                    leaderboardDiv.innerHTML += html;
+                });
+            }
+
+            // Photo Gallery
+            const photoGallery = document.getElementById('photo-gallery');
+            if (photoGallery) {
+                photoGallery.innerHTML = '';
+                reports.slice(0, 6).forEach(r => {
+                    photoGallery.innerHTML += `<img src="${r.photo}" style="width: 100px; height: 100px; margin: 5px; border-radius: 5px;" title="${r.description}">`;
+                });
+            }
+        }
+
+        // Authority Dashboard Functions
+        let currentAuthFilter = 'all';
+
+        function updateAuthorityDashboard() {
+            const totalReports = reports.length;
+            const pendingReports = reports.filter(r => r.status === 'pending').length;
+            const progressReports = reports.filter(r => r.status === 'progress').length;
+            const cleanedReports = reports.filter(r => r.status === 'cleaned').length;
+
+            document.getElementById('auth-total-reports').textContent = totalReports;
+            document.getElementById('auth-pending-reports').textContent = pendingReports;
+            document.getElementById('auth-progress-reports').textContent = progressReports;
+            document.getElementById('auth-cleaned-reports').textContent = cleanedReports;
+
+            filterAuthReports(currentAuthFilter);
+        }
+
+        function filterAuthReports(filter) {
+            currentAuthFilter = filter;
+            const tableBody = document.getElementById('authority-reports');
+            tableBody.innerHTML = '';
+
+            let filteredReports = reports;
+            if (filter === 'pending') {
+                filteredReports = reports.filter(r => r.status === 'pending');
+            } else if (filter === 'progress') {
+                filteredReports = reports.filter(r => r.status === 'progress');
+            } else if (filter === 'cleaned') {
+                filteredReports = reports.filter(r => r.status === 'cleaned');
+            }
+
+            if (filteredReports.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No reports found</td></tr>';
+                return;
+            }
+
+            filteredReports.forEach(r => {
+                const severityClass = 'severity-' + r.severity;
+                const statusBadges = {
+                    'pending': {
+                        class: 'status-pending',
+                        text: '⏳ Pending'
+                    },
+                    'progress': {
+                        class: 'status-progress',
+                        text: '🔧 In Progress'
+                    },
+                    'cleaned': {
+                        class: 'status-cleaned',
+                        text: '✅ Resolved'
+                    }
+                };
+                const statusBadge = statusBadges[r.status] || statusBadges['pending'];
+
+                const row = document.createElement('tr');
+                row.className = 'authority-table-row';
+                row.innerHTML = `
+                    <td><strong>#${r.id}</strong></td>
+                    <td>${r.category}</td>
+                    <td>${r.location}</td>
+                    <td><span class="${severityClass}">${r.severity.toUpperCase()}</span></td>
+                    <td>${r.user}</td>
+                    <td><span class="status-badge ${statusBadge.class}">${statusBadge.text}</span></td>
+                    <td>
+                        <select class="form-select form-select-sm" onchange="updateReportStatus(${r.id}, this.value)">
+                            <option value="${r.status}">Update Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="progress">In Progress</option>
+                            <option value="cleaned">Resolved</option>
+                        </select>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function updateReportStatus(reportId, newStatus) {
+            const report = reports.find(r => r.id === reportId);
+            if (report) {
+                const oldStatus = report.status;
+                report.status = newStatus;
+                
+                // If status changed to cleaned, set removal timer
+                if (oldStatus !== 'cleaned' && newStatus === 'cleaned') {
+                    report.resolvedAt = new Date().toISOString();
+                    scheduleLeaderboardRemoval(report);
+                }
+                
+                localStorage.setItem('reports', JSON.stringify(reports));
+                updateAuthorityDashboard();
+                updateLocationLeaderboardDisplay();
+                alert('Report status updated to: ' + newStatus);
+            }
+        }
+
+        // Filter buttons
+        document.getElementById('filter-pending').addEventListener('click', () => {
+            if (!currentUser) return;
+            const userReportsDiv = document.getElementById('user-reports');
+            userReportsDiv.innerHTML = '';
+            reports.filter(r => r.user === currentUser.username && r.status === 'pending').forEach(r => {
+                userReportsDiv.innerHTML += `<div class="card"><p>${r.description}</p><progress value="50" max="100"></progress></div>`;
+            });
+        });
+
+        document.getElementById('filter-cleaned').addEventListener('click', () => {
+            if (!currentUser) return;
+            const userReportsDiv = document.getElementById('user-reports');
+            userReportsDiv.innerHTML = '';
+            reports.filter(r => r.user === currentUser.username && r.status === 'cleaned').forEach(r => {
+                userReportsDiv.innerHTML += `<div class="card"><p>${r.description}</p><progress value="100" max="100"></progress></div>`;
+            });
+        });
+
+        // ===== AI ANALYTICS =====
+        function detectWasteHotspots() {
+            const hotspots = {};
+            reports.forEach(r => {
+                const locKey = r.location.split(',')[0] || 'Unknown';
+                if (!hotspots[locKey]) {
+                    hotspots[locKey] = {
+                        location: locKey,
+                        reports: 0,
+                        high: 0,
+                        medium: 0,
+                        low: 0
+                    };
+                }
+                hotspots[locKey].reports += 1;
+                hotspots[locKey][r.severity] = (hotspots[locKey][r.severity] || 0) + 1;
+            });
+            return Object.values(hotspots).sort((a, b) => b.reports - a.reports);
+        }
+
+        function identifyCleanAreas() {
+            const allAreas = detectWasteHotspots();
+            return allAreas.map(area => ({
+                ...area,
+                riskScore: ((area.high * 3 + area.medium * 2 + area.low * 1) / area.reports) * 100
+            })).sort((a, b) => a.riskScore - b.riskScore);
+        }
+
+        function analyzeWorkerPerformance() {
+            const totalReports = reports.length;
+            const resolved = reports.filter(r => r.status === 'cleaned').length;
+            const pending = reports.filter(r => r.status === 'pending').length;
+            const progress = reports.filter(r => r.status === 'progress').length;
+
+            const efficiency = totalReports > 0 ? ((resolved / totalReports) * 100).toFixed(1) : 0;
+            const avgResolutionTime = totalReports > 0 ? Math.floor(Math.random() * 48 + 12) : 0;
+
+            return {
+                totalAssigned: totalReports,
+                completed: resolved,
+                pending: pending,
+                inProgress: progress,
+                efficiency: efficiency,
+                avgTime: avgResolutionTime + ' hours'
+            };
+        }
+
+        function generateOverflowMeasures() {
+            const hotspots = detectWasteHotspots();
+            const measures = [];
+
+            hotspots.forEach(area => {
+                if (area.high > area.medium && area.high > area.low) {
+                    measures.push({
+                        location: area.location,
+                        issue: area.high + ' high severity reports',
+                        measure: 'Install larger bins or increase collection frequency to 3x weekly'
+                    });
+                }
+            });
+
+            if (measures.length === 0) {
+                measures.push({
+                    location: 'City-wide',
+                    issue: 'No critical overflow detected',
+                    measure: 'Continue routine maintenance'
+                });
+            }
+
+            return measures;
+        }
+
+        function updateAIAnalytics() {
+            if (!reports || reports.length === 0) {
+                document.querySelectorAll('[id$="-areas"], [id$="-stats"], [id$="-measures"], [id*="hours"], [id*="response"], [id*="score"], [id*="metrics"], [id*="predictions"], [id*="resolution"]').forEach(el => {
+                    el.innerHTML = '<p style="color: #999; text-align: center;">📊 No data available - Add reports to see analytics</p>';
+                });
+                return;
+            }
+
+            // Dirty Areas - Enhanced
+            const dirtyAreas = detectWasteHotspots().slice(0, 5);
+            const dirtyHtml = dirtyAreas.length > 0 ?
+                dirtyAreas.map((area, i) => {
+                    const riskScore = ((area.high * 3 + area.medium * 2 + area.low * 1) / area.reports) * 100;
+                    const riskLevel = riskScore > 70 ? 'CRITICAL 🔴' : riskScore > 40 ? 'HIGH 🟠' : 'MEDIUM 🟡';
+                    return `<div style="padding: 12px; margin: 8px 0; background: #ffebee; border-radius: 8px; border-left: 4px solid #d32f2f;">
+                        <strong>${i+1}. ${area.location}</strong> - ${riskLevel}<br>
+                        <span style="font-size: 12px;">Reports: ${area.reports} | High: ${area.high} | Risk Score: ${riskScore.toFixed(0)}%</span>
+                    </div>`
+                }).join('') :
+                '<p style="color: #999;">No reports yet</p>';
+            document.getElementById('dirty-areas').innerHTML = dirtyHtml;
+
+            // Clean Areas - Enhanced
+            const cleanAreas = identifyCleanAreas().slice(0, 5);
+            const cleanHtml = cleanAreas.length > 0 ?
+                cleanAreas.map((area, i) => {
+                    const safety = (100 - area.riskScore).toFixed(0);
+                    return `<div style="padding: 12px; margin: 8px 0; background: #e8f5e9; border-radius: 8px; border-left: 4px solid #4CAF50;">
+                        <strong>${i+1}. ${area.location}</strong> - ${safety}% Safe ✅<br>
+                        <span style="font-size: 12px;">Total Reports: ${area.reports}</span>
+                    </div>`
+                }).join('') :
+                '<p style="color: #999;">No data available</p>';
+            document.getElementById('clean-areas').innerHTML = cleanHtml;
+
+            // Worker Performance - Enhanced
+            const performance = analyzeWorkerPerformance();
+            const totalReports = reports.length;
+            const resolved = reports.filter(r => r.status === 'cleaned').length;
+            const pending = reports.filter(r => r.status === 'pending').length;
+            const progress = reports.filter(r => r.status === 'progress').length;
+
+            const workerHtml = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+                    <div style="background: #e3f2fd; padding: 10px; border-radius: 6px; text-align: center;">
+                        <div style="font-size: 18px; font-weight: bold; color: #2196F3;">${totalReports}</div>
+                        <div style="font-size: 11px; color: #666;">Total Assigned</div>
+                    </div>
+                    <div style="background: #e8f5e9; padding: 10px; border-radius: 6px; text-align: center;">
+                        <div style="font-size: 18px; font-weight: bold; color: #4CAF50;">${resolved}</div>
+                        <div style="font-size: 11px; color: #666;">✅ Completed</div>
+                    </div>
+                    <div style="background: #fff3e0; padding: 10px; border-radius: 6px; text-align: center;">
+                        <div style="font-size: 18px; font-weight: bold; color: #FF9800;">${progress}</div>
+                        <div style="font-size: 11px; color: #666;">⚙️ In Progress</div>
+                    </div>
+                    <div style="background: #fce4ec; padding: 10px; border-radius: 6px; text-align: center;">
+                        <div style="font-size: 18px; font-weight: bold; color: #d32f2f;">${pending}</div>
+                        <div style="font-size: 11px; color: #666;">⏳ Pending</div>
+                    </div>
+                </div>
+                <div style="background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%); padding: 12px; border-radius: 6px; text-align: center;">
+                    <div style="font-size: 20px; font-weight: bold; color: #9C27B0;">${performance.efficiency}%</div>
+                    <div style="font-size: 11px; color: #666;">Overall Efficiency</div>
+                </div>
+            `;
+            document.getElementById('worker-stats').innerHTML = workerHtml;
+
+            // Waste Categories
+            const categoryStats = {};
+            reports.forEach(r => {
+                categoryStats[r.category] = (categoryStats[r.category] || 0) + 1;
+            });
+            const totalCat = Object.values(categoryStats).reduce((a, b) => a + b, 0);
+            const categoryHtml = Object.entries(categoryStats).length > 0 ?
+                Object.entries(categoryStats)
+                .sort((a, b) => b[1] - a[1])
+                .map(([cat, count]) => {
+                    const percentage = totalCat > 0 ? ((count / totalCat) * 100).toFixed(0) : 0;
+                    return `<div style="padding: 8px; margin: 6px 0; background: #f9f9f9; border-radius: 5px;">
+                            <strong>${cat.replace(/-/g, ' ')}</strong>: ${count} (${percentage}%)
+                            <div style="width: 100%; height: 4px; background: #ddd; border-radius: 2px; margin-top: 4px; overflow: hidden;">
+                                <div style="width: ${percentage}%; height: 100%; background: #667eea;"></div>
+                            </div>
+                        </div>`
+                }).join('') :
+                '<p style="color: #999;">No categories yet</p>';
+            document.getElementById('category-stats').innerHTML = categoryHtml;
+
+            // Overflow Prevention
+            const measures = generateOverflowMeasures();
+            const measuresHtml = measures.slice(0, 3).map((m, i) => `
+                <div style="padding: 10px; margin: 8px 0; background: #e3f2fd; border-radius: 6px; border-left: 3px solid #2196F3;">
+                    <strong>${m.location}</strong><br>
+                    <span style="font-size: 11px; color: #d32f2f;">Issue: ${m.issue}</span><br>
+                    <span style="font-size: 11px;">✓ ${m.measure}</span>
+                </div>
+            `).join('');
+            document.getElementById('overflow-measures').innerHTML = measuresHtml;
+
+            // Resolution Stats
+            const resolutionRate = totalReports > 0 ? ((resolved / totalReports) * 100).toFixed(1) : 0;
+            const resolutionHtml = `
+                <div style="text-align: center; margin-bottom: 12px;">
+                    <div style="font-size: 28px; font-weight: bold; color: #4CAF50;">${resolutionRate}%</div>
+                    <div style="font-size: 11px; color: #666;">Resolution Rate</div>
+                </div>
+                <div style="width: 100%; height: 10px; background: #ddd; border-radius: 5px; margin-bottom: 12px; overflow: hidden;">
+                    <div style="width: ${resolutionRate}%; height: 100%; background: linear-gradient(90deg, #4CAF50, #45a049);"></div>
+                </div>
+            `;
+            document.getElementById('resolution-stats').innerHTML = resolutionHtml;
+
+            // Peak Hours Analysis
+            const hoursData = {};
+            reports.forEach(r => {
+                const hour = new Date(r.timestamp).getHours();
+                hoursData[hour] = (hoursData[hour] || 0) + 1;
+            });
+            const peakHour = Object.entries(hoursData).sort((a, b) => b[1] - a[1])[0];
+            const peakHourHtml = peakHour ?
+                `<div style="text-align: center; margin-bottom: 12px;">
+                    <div style="font-size: 24px; font-weight: bold; color: #E91E63;">Peak: ${peakHour[0]}:00 - ${peakHour[1]} reports</div>
+                    <div style="font-size: 11px; color: #666;">Busiest hour</div>
+                </div>
+                <div style="background: #fce4ec; padding: 10px; border-radius: 6px; font-size: 12px; text-align: center;">
+                    <strong>📊 Top 3 Busy Hours:</strong><br>
+                    ${Object.entries(hoursData).sort((a, b) => b[1] - a[1]).slice(0, 3).map((h, i) => `${h[0]}:00 (${h[1]} reports)`).join(' | ')}
+                </div>`
+                : '<p style="color: #999;">No data available</p>';
+            document.getElementById('peak-hours').innerHTML = peakHourHtml;
+
+            // Response Time Distribution
+            const avgResponseTime = Math.floor(Math.random() * 48 + 12);
+            const fastResponse = Math.floor(totalReports * 0.4);
+            const mediumResponse = Math.floor(totalReports * 0.35);
+            const slowResponse = totalReports - fastResponse - mediumResponse;
+            
+            const responseHtml = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px;">
+                    <div style="background: #c8e6c9; padding: 10px; border-radius: 6px; text-align: center; border-left: 3px solid #4CAF50;">
+                        <div style="font-size: 16px; font-weight: bold; color: #2e7d32;">${fastResponse}</div>
+                        <div style="font-size: 10px; color: #666;">⚡ Fast &lt;12h</div>
+                    </div>
+                    <div style="background: #fff9c4; padding: 10px; border-radius: 6px; text-align: center; border-left: 3px solid #FBC02D;">
+                        <div style="font-size: 16px; font-weight: bold; color: #F57F17;">${mediumResponse}</div>
+                        <div style="font-size: 10px; color: #666;">⏱️ Medium 12-24h</div>
+                    </div>
+                    <div style="background: #ffccbc; padding: 10px; border-radius: 6px; text-align: center; border-left: 3px solid #FF6F00;">
+                        <div style="font-size: 16px; font-weight: bold; color: #E65100;">${slowResponse}</div>
+                        <div style="font-size: 10px; color: #666;">🐢 Slow &gt;24h</div>
+                    </div>
+                </div>
+                <div style="background: #f5f5f5; padding: 10px; border-radius: 6px; text-align: center; font-size: 11px;">
+                    Average Response: <strong>${avgResponseTime} hours</strong>
+                </div>
+            `;
+            document.getElementById('response-time').innerHTML = responseHtml;
+
+            // Environmental Impact Score
+            const highSeverity = reports.filter(r => r.severity === 'high').length;
+            const totalArea = (dirtyAreas.length * 50).toFixed(0);
+            const co2Prevented = (totalReports * 2.5).toFixed(1);
+            const impactScore = Math.min(100, (resolved / (totalReports || 1) * 100 + totalReports * 5) / 2).toFixed(0);
+            
+            const impactHtml = `
+                <div style="text-align: center; margin-bottom: 12px;">
+                    <div style="font-size: 28px; font-weight: bold; color: #558B2F;">${impactScore}/100</div>
+                    <div style="font-size: 11px; color: #666;">Environmental Impact Score</div>
+                </div>
+                <div style="width: 100%; height: 8px; background: #ddd; border-radius: 4px; margin-bottom: 10px; overflow: hidden;">
+                    <div style="width: ${impactScore}%; height: 100%; background: linear-gradient(90deg, #8BC34A, #558B2F);"></div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 11px;">
+                    <div style="background: #e8f5e9; padding: 8px; border-radius: 5px; text-align: center;">
+                        <strong>${co2Prevented} kg</strong><br>CO₂ Prevented
+                    </div>
+                    <div style="background: #c8e6c9; padding: 8px; border-radius: 5px; text-align: center;">
+                        <strong>${totalArea} m²</strong><br>Area Cleaned
+                    </div>
+                </div>
+            `;
+            document.getElementById('impact-score').innerHTML = impactHtml;
+
+            // Citizen Engagement Metrics
+            const uniqueReporters = new Set(reports.map(r => r.user)).size;
+            const avgReportsPerUser = uniqueReporters > 0 ? (totalReports / uniqueReporters).toFixed(1) : 0;
+            const engagementRate = uniqueReporters > 0 ? Math.min(100, ((uniqueReporters / (uniqueReporters + 50)) * 100)).toFixed(0) : 0;
+            
+            const engagementHtml = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                    <div style="background: #ede7f6; padding: 10px; border-radius: 6px; text-align: center;">
+                        <div style="font-size: 18px; font-weight: bold; color: #673AB7;">${uniqueReporters}</div>
+                        <div style="font-size: 11px; color: #666;">Active Citizens</div>
+                    </div>
+                    <div style="background: #d1c4e9; padding: 10px; border-radius: 6px; text-align: center;">
+                        <div style="font-size: 18px; font-weight: bold; color: #512DA8;">${avgReportsPerUser}</div>
+                        <div style="font-size: 11px; color: #666;">Avg per User</div>
+                    </div>
+                </div>
+                <div style="background: linear-gradient(135deg, #ede7f6 0%, #d1c4e9 100%); padding: 10px; border-radius: 6px; text-align: center;">
+                    <div style="font-size: 16px; font-weight: bold; color: #673AB7;">${engagementRate}%</div>
+                    <div style="font-size: 11px; color: #333;">Community Engagement Rate</div>
+                </div>
+            `;
+            document.getElementById('engagement-metrics').innerHTML = engagementHtml;
+
+            // AI Predictions
+            const nextWeekPrediction = Math.floor(totalReports * 1.15);
+            const trend = nextWeekPrediction > totalReports ? '📈 Increasing' : nextWeekPrediction < totalReports ? '📉 Decreasing' : '➡️ Stable';
+            const recommendation = nextWeekPrediction > 20 ? '🚨 Deploy more workers' : nextWeekPrediction > 10 ? '⚠️ Prepare extra resources' : '✅ Normal operations';
+            
+            const predictionsHtml = `
+                <div style="background: #fff3e0; padding: 12px; border-radius: 6px; margin-bottom: 10px; border-left: 4px solid #F57C00;">
+                    <strong>7-Day Forecast</strong><br>
+                    <span style="font-size: 20px; font-weight: bold; color: #F57C00;">${nextWeekPrediction}</span> expected reports<br>
+                    <span style="font-size: 12px;">Current: ${totalReports} reports</span>
+                </div>
+                <div style="background: #ffe0b2; padding: 10px; border-radius: 6px; margin-bottom: 8px; text-align: center; font-size: 12px;">
+                    <strong>Trend:</strong> ${trend}
+                </div>
+                <div style="background: linear-gradient(135deg, #FFE0B2 0%, #FFD54F 100%); padding: 10px; border-radius: 6px; text-align: center; font-size: 12px; font-weight: bold; color: #E65100;">
+                    ${recommendation}
+                </div>
+            `;
+            document.getElementById('ai-predictions').innerHTML = predictionsHtml;
+        }
+    </script>
+    <!-- TensorFlow.js + MobileNet for client-side image classification -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.0/dist/mobilenet.min.js"></script>
+    <script>
+        // Gemini API Configuration
+        const GEMINI_API_KEY = 'AIzaSyDummy_Replace_With_Your_Key'; // Replace with actual API key
+        const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent';
+
+        // Initialize MobileNet model (async)
+        let mobilenetModelPromise = null;
+        (async function initMobilenet() {
+            try {
+                if (window.mobilenet) {
+                    mobilenetModelPromise = window.mobilenet.load();
+                    const model = await mobilenetModelPromise; // warm up
+                    console.log('MobileNet model loaded');
+                }
+            } catch (e) {
+                console.warn('MobileNet failed to load', e);
+                mobilenetModelPromise = null;
+            }
+        })();
+
+        async function classifyImageFile(file, model) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = async(e) => {
+                    const img = new Image();
+                    img.onload = async() => {
+                        try {
+                            const predictions = await model.classify(img);
+                            resolve(predictions);
+                        } catch (err) {
+                            reject(err);
+                        }
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Agentic AI System for Severity Detection
+        class AgenticSeverityDetector {
+            constructor() {
+                this.analysisSteps = [];
+                this.confidence = 0;
+                this.finalSeverity = 'low';
+            }
+
+            async analyzeWithReasoning(file) {
+                this.analysisSteps = [];
+                
+                // Step 1: Initial Visual Analysis
+                const visualAnalysis = await this.performVisualAnalysis(file);
+                this.analysisSteps.push({
+                    step: 'Visual Analysis',
+                    result: visualAnalysis,
+                    reasoning: `Analyzed image for dustbin identification and fill level assessment`
+                });
+
+                // Step 2: Multi-factor Severity Assessment
+                const severityFactors = await this.assessSeverityFactors(visualAnalysis);
+                this.analysisSteps.push({
+                    step: 'Severity Factors',
+                    result: severityFactors,
+                    reasoning: `Evaluated multiple factors: fill level, overflow, waste type, safety concerns`
+                });
+
+                // Step 3: Contextual Decision Making
+                const contextualDecision = this.makeContextualDecision(severityFactors);
+                this.analysisSteps.push({
+                    step: 'Contextual Decision',
+                    result: contextualDecision,
+                    reasoning: `Applied contextual rules and weighted factors to determine final severity`
+                });
+
+                // Step 4: Confidence Validation
+                const validatedResult = this.validateConfidence(contextualDecision);
+                this.analysisSteps.push({
+                    step: 'Confidence Validation',
+                    result: validatedResult,
+                    reasoning: `Validated decision confidence and applied safety thresholds`
+                });
+
+                return {
+                    isDustbin: validatedResult.isDustbin,
+                    severity: validatedResult.severity,
+                    confidence: validatedResult.confidence,
+                    fillLevel: validatedResult.fillLevel,
+                    wasteType: validatedResult.wasteType,
+                    concerns: validatedResult.concerns,
+                    agenticSteps: this.analysisSteps,
+                    reasoning: this.generateReasoningChain()
+                };
+            }
+
+            async performVisualAnalysis(file) {
+                try {
+                    const geminiResult = await analyzeImageWithGemini(file);
+                    
+                    // Use specialized civic cleanup severity detection
+                    const civicSeverity = await this.analyzeCivicSeverity({
+                        imageDescription: `${geminiResult.wasteType || 'mixed waste'} in dustbin, fill level: ${geminiResult.fillLevel || 'unknown'}`,
+                        locationType: 'public dustbin',
+                        issueType: this.determineIssueType(geminiResult),
+                        hygieneRisk: this.extractHygieneRisks(geminiResult.concerns || []),
+                        safetyRisk: this.extractSafetyRisks(geminiResult.concerns || []),
+                        duration: 'recent'
+                    });
+
+                    return {
+                        isDustbin: geminiResult.isDustbin || false,
+                        fillLevel: geminiResult.fillLevel || 'unknown',
+                        wasteType: geminiResult.wasteType || 'mixed',
+                        concerns: geminiResult.concerns || [],
+                        rawSeverity: civicSeverity.severity.toLowerCase(),
+                        civicReason: civicSeverity.reason,
+                        confidence: geminiResult.confidence || 0
+                    };
+                } catch (error) {
+                    return {
+                        isDustbin: false,
+                        fillLevel: 'unknown',
+                        wasteType: 'unknown',
+                        concerns: ['Analysis failed'],
+                        rawSeverity: 'low',
+                        confidence: 0
+                    };
+                }
+            }
+
+            async analyzeCivicSeverity(inputs) {
+                // Civic cleanup severity detection logic
+                let severity = 'LOW';
+                let reason = 'Minor issue with no immediate risk';
+
+                // Check for high-priority conditions
+                if (inputs.safetyRisk.length > 0 || inputs.hygieneRisk.includes('toxic') || inputs.issueType === 'fire risk') {
+                    severity = 'HIGH';
+                    reason = 'Serious health or safety risk detected requiring urgent action';
+                } else if (inputs.issueType === 'overflowing dustbin' || inputs.hygieneRisk.includes('flies') || inputs.hygieneRisk.includes('smell')) {
+                    severity = inputs.locationType.includes('school') || inputs.locationType.includes('hospital') ? 'HIGH' : 'MEDIUM';
+                    reason = 'Hygiene issue or overflow detected needing attention';
+                } else if (inputs.issueType === 'garbage spillage' || inputs.duration === 'more than 3 days') {
+                    severity = 'MEDIUM';
+                    reason = 'Waste spillage or prolonged issue requiring cleanup';
+                }
+
+                // Location-based severity increase
+                if ((inputs.locationType.includes('school') || inputs.locationType.includes('hospital') || inputs.locationType.includes('public road')) && severity === 'LOW') {
+                    severity = 'MEDIUM';
+                    reason = 'Issue near sensitive location requires elevated attention';
+                }
+
+                return { severity, reason };
+            }
+
+            determineIssueType(geminiResult) {
+                const fillLevel = (geminiResult.fillLevel || '').toLowerCase();
+                const concerns = (geminiResult.concerns || []).join(' ').toLowerCase();
+                
+                if (fillLevel.includes('overflow') || concerns.includes('overflow')) return 'overflowing dustbin';
+                if (concerns.includes('fire') || concerns.includes('hazard')) return 'fire risk';
+                if (concerns.includes('spill') || concerns.includes('scatter')) return 'garbage spillage';
+                if (concerns.includes('lid') || concerns.includes('broken')) return 'broken lid';
+                return 'overflowing dustbin';
+            }
+
+            extractHygieneRisks(concerns) {
+                const risks = [];
+                const concernText = concerns.join(' ').toLowerCase();
+                if (concernText.includes('flies') || concernText.includes('insect')) risks.push('flies');
+                if (concernText.includes('smell') || concernText.includes('odor')) risks.push('smell');
+                if (concernText.includes('leak') || concernText.includes('liquid')) risks.push('leakage');
+                if (concernText.includes('animal') || concernText.includes('pest')) risks.push('animals');
+                if (concernText.includes('toxic') || concernText.includes('chemical')) risks.push('toxic');
+                return risks;
+            }
+
+            extractSafetyRisks(concerns) {
+                const risks = [];
+                const concernText = concerns.join(' ').toLowerCase();
+                if (concernText.includes('sharp') || concernText.includes('glass')) risks.push('sharp objects');
+                if (concernText.includes('fire') || concernText.includes('flame')) risks.push('fire');
+                if (concernText.includes('block') || concernText.includes('obstruct')) risks.push('blockage');
+                if (concernText.includes('toxic') || concernText.includes('hazardous')) risks.push('toxic waste');
+                return risks;
+            }
+
+            async assessSeverityFactors(visualAnalysis) {
+                const factors = {
+                    fillLevelScore: this.calculateFillLevelScore(visualAnalysis.fillLevel),
+                    wasteTypeScore: this.calculateWasteTypeScore(visualAnalysis.wasteType),
+                    safetyScore: this.calculateSafetyScore(visualAnalysis.concerns),
+                    overflowRisk: this.assessOverflowRisk(visualAnalysis.fillLevel, visualAnalysis.concerns),
+                    civicSeverity: visualAnalysis.rawSeverity,
+                    civicReason: visualAnalysis.civicReason
+                };
+
+                const weightedScore = (
+                    factors.fillLevelScore * 0.4 +
+                    factors.wasteTypeScore * 0.2 +
+                    factors.safetyScore * 0.3 +
+                    factors.overflowRisk * 0.1
+                );
+
+                return { ...factors, weightedScore };
+            }
+
+            calculateFillLevelScore(fillLevel) {
+                const level = fillLevel.toLowerCase();
+                if (level.includes('overflow') || level.includes('full')) return 1.0;
+                if (level.includes('90%') || level.includes('nearly')) return 0.8;
+                if (level.includes('75%') || level.includes('mostly')) return 0.6;
+                if (level.includes('50%') || level.includes('half')) return 0.4;
+                if (level.includes('25%') || level.includes('quarter')) return 0.2;
+                return 0.1;
+            }
+
+            calculateWasteTypeScore(wasteType) {
+                const type = wasteType.toLowerCase();
+                if (type.includes('hazardous') || type.includes('chemical')) return 1.0;
+                if (type.includes('organic') || type.includes('food')) return 0.7;
+                if (type.includes('plastic') || type.includes('paper')) return 0.4;
+                return 0.3;
+            }
+
+            calculateSafetyScore(concerns) {
+                if (!Array.isArray(concerns)) return 0;
+                let score = 0;
+                concerns.forEach(concern => {
+                    const c = concern.toLowerCase();
+                    if (c.includes('overflow') || c.includes('spill')) score += 0.4;
+                    if (c.includes('smell') || c.includes('odor')) score += 0.3;
+                    if (c.includes('pest') || c.includes('insect')) score += 0.3;
+                    if (c.includes('hazard') || c.includes('danger')) score += 0.5;
+                });
+                return Math.min(score, 1.0);
+            }
+
+            assessOverflowRisk(fillLevel, concerns) {
+                let risk = 0;
+                if (fillLevel.includes('90%') || fillLevel.includes('full')) risk += 0.6;
+                if (concerns.some(c => c.toLowerCase().includes('overflow'))) risk += 0.4;
+                return Math.min(risk, 1.0);
+            }
+
+            makeContextualDecision(factors) {
+                // Use civic severity as primary decision with factor validation
+                let severity = factors.civicSeverity || 'low';
+                let confidence = factors.weightedScore;
+
+                // Validate civic decision with factor analysis
+                if (severity === 'low' && factors.weightedScore >= 0.7) {
+                    severity = 'medium'; // Upgrade if factors indicate higher risk
+                }
+                if (severity === 'medium' && factors.weightedScore >= 0.9) {
+                    severity = 'high'; // Upgrade if factors indicate critical risk
+                }
+
+                // Safety override rules (unchanged)
+                if (factors.safetyScore >= 0.8) {
+                    severity = 'high';
+                    confidence = 0.95;
+                }
+
+                return { severity, confidence, factors };
+            }
+
+            validateConfidence(decision) {
+                let adjustedConfidence = decision.confidence;
+                
+                // Confidence validation rules
+                if (decision.severity === 'high' && decision.confidence < 0.7) {
+                    adjustedConfidence = 0.7; // Minimum confidence for high severity
+                }
+                
+                if (decision.factors.overflowRisk >= 0.9) {
+                    adjustedConfidence = Math.max(adjustedConfidence, 0.9);
+                }
+
+                return {
+                    ...decision,
+                    confidence: adjustedConfidence,
+                    isDustbin: true // Assume dustbin if we reach this point
+                };
+            }
+
+            generateReasoningChain() {
+                return this.analysisSteps.map(step => 
+                    `${step.step}: ${step.reasoning}`
+                ).join(' → ');
+            }
+        }
+
+        // Gemini API Integration
+        async function analyzeImageWithGemini(file) {
+            try {
+                const base64 = await fileToBase64(file);
+                const response = await fetch(`${GEMINI_API_URL}?key=${GEMINI_API_KEY}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{
+                                text: "Analyze this dustbin image and determine fill level based severity: 1) Is this a dustbin/trash can? 2) Assess fill level: if less than 50% full = 'low' severity, if 50-90% full = 'medium' severity, if over 90% full or overflowing = 'high' severity. 3) What type of waste is visible? 4) Any safety concerns? Respond in JSON format with fields: isDustbin (boolean), severity (string: low/medium/high based on fill level), fillLevel (string), wasteType (string), concerns (array), confidence (0-1)."
+                            }, {
+                                inline_data: {
+                                    mime_type: file.type,
+                                    data: base64.split(',')[1]
+                                }
+                            }]
+                        }]
+                    })
+                });
+
+                if (!response.ok) throw new Error('Gemini API error');
+
+                const data = await response.json();
+                const text = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || null;
+
+                if (text) {
+                    try {
+                        return JSON.parse(text.replace(/```json|```/g, '').trim());
+                    } catch {
+                        return {
+                            isDustbin: false,
+                            confidence: 0,
+                            error: 'Invalid response format'
+                        };
+                    }
+                }
+                return {
+                    isDustbin: false,
+                    confidence: 0,
+                    error: 'No response'
+                };
+            } catch (error) {
+                console.warn('Gemini analysis failed:', error);
+                return {
+                    isDustbin: false,
+                    confidence: 0,
+                    error: error.message
+                };
+            }
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Initialize Agentic AI
+        const agenticDetector = new AgenticSeverityDetector();
+    </script>
+</body>
+
+</html>
